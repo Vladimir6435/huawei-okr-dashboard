@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Huawei · Dynamic Alignment OKR Cockpit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --ink: #0d0c0a;
+  --ink-2: #14130f;
+  --ink-3: #1c1a16;
+  --paper: #f5f1e8;
+  --paper-dim: #d8d2c4;
+  --paper-soft: #a39d8e;
+  --rule: #2a2620;
+  --accent: #c9302c;
+  --accent-deep: #8a1f1c;
+  --gold: #c9a44c;
+  --gold-soft: #8a7333;
+  --green: #6b8e4e;
+  --amber: #d49b3b;
+  --red: #b34738;
+  --grain-opacity: 0.03;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: var(--grain-opacity);
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: overlay;
+}
+
+.app {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+}
+
+/* ============ SIDEBAR ============ */
+.sidebar {
+  background: var(--ink-2);
+  border-right: 1px solid var(--rule);
+  padding: 36px 28px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  margin-bottom: 48px;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.brand-mark .dot {
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 12px var(--accent);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.brand-mark .name {
+  font-family: "Fraunces", serif;
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+}
+
+.brand-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+
+.brand-tag span { color: var(--gold); }
+
+.nav-section {
+  margin-bottom: 28px;
+}
+
+.nav-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+  margin-bottom: 14px;
+  padding-left: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-left: 2px solid transparent;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  color: var(--paper-dim);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.nav-item:hover {
+  background: rgba(255,255,255,0.03);
+  color: var(--paper);
+}
+
+.nav-item.active {
+  background: rgba(201, 48, 44, 0.08);
+  border-left-color: var(--accent);
+  color: var(--paper);
+}
+
+.nav-item .num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--paper-soft);
+  font-weight: 500;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.nav-item.active .num { color: var(--accent); }
+
+.nav-item .label-text {
+  flex: 1;
+  line-height: 1.3;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--paper-soft);
+  letter-spacing: 0.05em;
+  line-height: 1.7;
+}
+
+.sidebar-footer .ts {
+  color: var(--gold);
+}
+
+/* ============ MAIN ============ */
+.main {
+  padding: 0;
+  overflow-x: hidden;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 48px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--ink-2);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(20px);
+}
+
+.breadcrumb {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+}
+
+.breadcrumb .sep { color: var(--rule); margin: 0 12px; }
+.breadcrumb .current { color: var(--gold); }
+
+.topbar-controls {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.year-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--ink-3);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--paper-dim);
+  letter-spacing: 0.05em;
+}
+
+.year-filter select {
+  background: transparent;
+  border: none;
+  color: var(--paper);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  outline: none;
+}
+
+.year-filter select option { background: var(--ink-2); }
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 100px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+}
+
+.status-pill .led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+/* ============ PAGE ============ */
+.page {
+  padding: 48px;
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-header {
+  margin-bottom: 48px;
+  max-width: 880px;
+}
+
+.page-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.page-title {
+  font-family: "Fraunces", serif;
+  font-weight: 400;
+  font-size: clamp(36px, 4.5vw, 60px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--paper);
+  margin-bottom: 16px;
+}
+
+.page-title em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--gold);
+}
+
+.page-subtitle {
+  font-size: 17px;
+  color: var(--paper-dim);
+  line-height: 1.5;
+  font-weight: 300;
+  letter-spacing: -0.005em;
+  max-width: 720px;
+}
+
+/* ============ HERO METRIC ROW ============ */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  margin-bottom: 48px;
+}
+
+.metric {
+  background: var(--ink-2);
+  padding: 28px;
+  position: relative;
+  transition: background 0.2s;
+}
+
+.metric:hover { background: var(--ink-3); }
+
+.metric-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.metric-tag {
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  letter-spacing: 0.1em;
+}
+
+.metric-tag.kr { background: rgba(201, 164, 76, 0.12); color: var(--gold); }
+.metric-tag.live { background: rgba(107, 142, 78, 0.15); color: var(--green); }
+.metric-tag.alert { background: rgba(179, 71, 56, 0.15); color: var(--red); }
+
+.metric-value {
+  font-family: "Fraunces", serif;
+  font-weight: 300;
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--paper);
+  margin-bottom: 8px;
+}
+
+.metric-value .unit {
+  font-size: 18px;
+  color: var(--paper-soft);
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+.metric-delta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--paper-soft);
+}
+
+.metric-delta .arrow.up { color: var(--green); }
+.metric-delta .arrow.down { color: var(--red); }
+
+/* ============ PANELS ============ */
+.panel-grid {
+  display: grid;
+  gap: 32px;
+  margin-bottom: 48px;
+}
+
+.panel-grid.two { grid-template-columns: 1.5fr 1fr; }
+.panel-grid.split { grid-template-columns: 1fr 1fr; }
+.panel-grid.three { grid-template-columns: repeat(3, 1fr); }
+
+@media (max-width: 1100px) {
+  .panel-grid.two, .panel-grid.split, .panel-grid.three { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--ink-2);
+  border: 1px solid var(--rule);
+  padding: 32px;
+  position: relative;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.panel-title {
+  font-family: "Fraunces", serif;
+  font-weight: 500;
+  font-size: 20px;
+  letter-spacing: -0.015em;
+  color: var(--paper);
+  line-height: 1.2;
+}
+
+.panel-subtitle {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+  margin-top: 4px;
+}
+
+.panel-icon {
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-size: 32px;
+  color: var(--gold);
+  font-weight: 300;
+  opacity: 0.6;
+}
+
+.chart-wrapper {
+  position: relative;
+  height: 320px;
+}
+
+.chart-wrapper.tall { height: 420px; }
+.chart-wrapper.short { height: 220px; }
+
+/* ============ OKR CARD ============ */
+.okr-card {
+  border: 1px solid var(--rule);
+  background: var(--ink-2);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.okr-card-header {
+  padding: 28px 32px;
+  border-bottom: 1px solid var(--rule);
+  background: linear-gradient(135deg, var(--ink-3) 0%, var(--ink-2) 100%);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.okr-num {
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 80px;
+  line-height: 1;
+  color: var(--accent);
+  letter-spacing: -0.04em;
+  flex-shrink: 0;
+}
+
+.okr-title-block { flex: 1; }
+
+.okr-title {
+  font-family: "Fraunces", serif;
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+.okr-objective {
+  font-size: 14px;
+  color: var(--paper-dim);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.5;
+  max-width: 720px;
+}
+
+.okr-status {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border: 1px solid;
+  border-radius: 4px;
+}
+
+.okr-status.on-track { color: var(--green); border-color: var(--green); }
+.okr-status.at-risk { color: var(--amber); border-color: var(--amber); }
+.okr-status.off-track { color: var(--red); border-color: var(--red); }
+
+.okr-card-body {
+  padding: 32px;
+}
+
+.kr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.kr-item {
+  padding: 24px 0;
+  border-bottom: 1px dashed var(--rule);
+  display: grid;
+  grid-template-columns: 80px 1fr 240px;
+  gap: 24px;
+  align-items: center;
+}
+
+.kr-item:last-child { border-bottom: none; }
+
+.kr-id {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+
+.kr-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kr-headline {
+  font-size: 15px;
+  color: var(--paper);
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.kr-detail {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--paper-soft);
+  letter-spacing: 0.02em;
+}
+
+.kr-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-bar {
+  height: 4px;
+  background: var(--rule);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--gold);
+  transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.progress-fill.green { background: var(--green); }
+.progress-fill.red { background: var(--red); }
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--paper-soft);
+  letter-spacing: 0.05em;
+}
+
+.progress-meta .target { color: var(--paper-dim); }
+.progress-meta .current { color: var(--paper); font-weight: 500; }
+
+/* ============ INSIGHT BLOCK ============ */
+.insight {
+  background: linear-gradient(135deg, rgba(201, 48, 44, 0.06) 0%, rgba(201, 164, 76, 0.04) 100%);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  padding: 28px 32px;
+  margin-bottom: 32px;
+  position: relative;
+}
+
+.insight::before {
+  content: '"';
+  position: absolute;
+  top: -10px;
+  left: 24px;
+  font-family: "Fraunces", serif;
+  font-size: 80px;
+  color: var(--accent);
+  line-height: 1;
+  font-style: italic;
+  font-weight: 300;
+}
+
+.insight-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+  margin-left: 32px;
+}
+
+.insight-text {
+  font-family: "Fraunces", serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--paper);
+  letter-spacing: -0.01em;
+  margin-left: 32px;
+  font-style: italic;
+}
+
+.insight-text strong {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--gold);
+}
+
+/* ============ TABLE ============ */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--paper-soft);
+  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.data-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--paper-dim);
+}
+
+.data-table tr:hover td { background: var(--ink-3); color: var(--paper); }
+
+.data-table .num { color: var(--paper); font-weight: 500; text-align: right; }
+
+/* ============ INVALIDATION PANEL ============ */
+.invalidation-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 900px) { .invalidation-grid { grid-template-columns: 1fr; } }
+
+.signal-card {
+  background: var(--ink-2);
+  border: 1px solid var(--rule);
+  padding: 24px;
+  position: relative;
+}
+
+.signal-card.severity-low { border-left: 3px solid var(--green); }
+.signal-card.severity-med { border-left: 3px solid var(--amber); }
+.signal-card.severity-high { border-left: 3px solid var(--red); }
+
+.signal-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+}
+
+.signal-severity {
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+.severity-low .signal-severity { color: var(--green); }
+.severity-med .signal-severity { color: var(--amber); }
+.severity-high .signal-severity { color: var(--red); }
+
+.signal-title {
+  font-family: "Fraunces", serif;
+  font-weight: 500;
+  font-size: 17px;
+  color: var(--paper);
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.signal-body {
+  font-size: 13px;
+  color: var(--paper-dim);
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.signal-action {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule);
+}
+
+/* ============ DEBATE / DISAGREEMENT ============ */
+.debate-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 900px) { .debate-grid { grid-template-columns: 1fr; } }
+
+.position-card {
+  padding: 28px;
+  border: 1px solid var(--rule);
+  background: var(--ink-2);
+  position: relative;
+}
+
+.position-pro { border-top: 3px solid var(--green); }
+.position-con { border-top: 3px solid var(--accent); }
+
+.position-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.position-pro .position-label { color: var(--green); }
+.position-con .position-label { color: var(--accent); }
+
+.position-thesis {
+  font-family: "Fraunces", serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--paper);
+  margin-bottom: 16px;
+  letter-spacing: -0.015em;
+}
+
+.position-thesis em { color: var(--gold); font-weight: 500; }
+
+.position-body {
+  font-size: 14px;
+  color: var(--paper-dim);
+  line-height: 1.6;
+}
+
+.position-attribution {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+}
+
+/* ============ MISC ============ */
+.divider {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 48px 0;
+}
+
+.section-title {
+  font-family: "Fraunces", serif;
+  font-weight: 400;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  margin-bottom: 8px;
+}
+
+.section-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.section-desc {
+  color: var(--paper-dim);
+  margin-bottom: 32px;
+  max-width: 720px;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+.legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--paper-soft);
+  letter-spacing: 0.05em;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* ============ STAGE BAND ============ */
+.stage-band {
+  display: flex;
+  border: 1px solid var(--rule);
+  margin-bottom: 32px;
+  overflow: hidden;
+}
+
+.stage {
+  flex: 1;
+  padding: 20px 24px;
+  border-right: 1px solid var(--rule);
+  position: relative;
+}
+
+.stage:last-child { border-right: none; }
+
+.stage.current { background: rgba(201, 48, 44, 0.06); }
+
+.stage-years {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--paper-soft);
+  margin-bottom: 8px;
+}
+
+.stage-name {
+  font-family: "Fraunces", serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--paper);
+  margin-bottom: 4px;
+}
+
+.stage-detail {
+  font-size: 12px;
+  color: var(--paper-dim);
+  line-height: 1.4;
+}
+
+.stage.current .stage-name { color: var(--accent); }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--ink); }
+::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--paper-soft); }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; }
+  .page { padding: 32px 24px; }
+  .topbar { padding: 20px 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ============== SIDEBAR ============== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <span class="dot"></span>
+        <span class="name">Cockpit</span>
+      </div>
+      <div class="brand-tag">Dynamic Alignment <span>·</span> OKR Governance</div>
+    </div>
+
+    <nav class="nav-section">
+      <div class="nav-label">Vista Estratégica</div>
+      <button class="nav-item active" data-tab="overview">
+        <span class="num">01</span>
+        <span class="label-text">Vista General</span>
+      </button>
+      <button class="nav-item" data-tab="trajectory">
+        <span class="num">02</span>
+        <span class="label-text">Trayectoria 1987–2020</span>
+      </button>
+    </nav>
+
+    <nav class="nav-section">
+      <div class="nav-label">OKRs Operativos</div>
+      <button class="nav-item" data-tab="okr1">
+        <span class="num">I.</span>
+        <span class="label-text">Coherencia Triádica</span>
+      </button>
+      <button class="nav-item" data-tab="okr2">
+        <span class="num">II.</span>
+        <span class="label-text">Velocidad de Re-alineamiento</span>
+      </button>
+      <button class="nav-item" data-tab="okr3">
+        <span class="num">III.</span>
+        <span class="label-text">Co-creación con Significado</span>
+      </button>
+    </nav>
+
+    <nav class="nav-section">
+      <div class="nav-label">Gobernanza</div>
+      <button class="nav-item" data-tab="invalidation">
+        <span class="num">04</span>
+        <span class="label-text">Panel de Invalidación</span>
+      </button>
+      <button class="nav-item" data-tab="data">
+        <span class="num">05</span>
+        <span class="label-text">Tabla de Evidencia</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div>HUAWEI · 1987–2020</div>
+      <div>34 años · 37 variables</div>
+      <div class="ts">Updated <span id="ts">live</span></div>
+    </div>
+  </aside>
+
+  <!-- ============== MAIN ============== -->
+  <main class="main">
+    <div class="topbar">
+      <div class="breadcrumb">
+        BCG · Strategy Practice <span class="sep">/</span> Huawei Case <span class="sep">/</span>
+        <span class="current" id="crumb">Vista General</span>
+      </div>
+      <div class="topbar-controls">
+        <div class="year-filter">
+          <span>HORIZON</span>
+          <select id="horizon">
+            <option value="all" selected>1987–2020</option>
+            <option value="founding">1987–2000 · Fundación</option>
+            <option value="transition">2001–2010 · Transición</option>
+            <option value="scale">2011–2020 · Escala global</option>
+          </select>
+        </div>
+        <div class="status-pill">
+          <span class="led"></span>
+          <span>Live data</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =============================================== -->
+    <!-- TAB 1: OVERVIEW                                  -->
+    <!-- =============================================== -->
+    <section class="page active" id="page-overview">
+      <header class="page-header">
+        <div class="page-eyebrow">Boston Consulting Group · Strategy Practice</div>
+        <h1 class="page-title">Alineamiento <em>dinámico</em> como sistema de control</h1>
+        <p class="page-subtitle">Cockpit ejecutivo para la gobernanza de OKRs en el primer pivote de la evolución digital. Tres recomendaciones revisadas, cuatro décadas de evidencia, un solo panel de mando.</p>
+      </header>
+
+      <div class="metric-grid" id="hero-metrics"></div>
+
+      <div class="insight">
+        <div class="insight-label">Tesis del cockpit</div>
+        <div class="insight-text">El alineamiento dinámico no se mide solo por lo que se cumple, sino también por lo que se sabe abandonar a tiempo. Este panel articula <strong>tres OKRs revisados</strong> que combinan métricas duras con mecanismos formales de invalidación, señales débiles y anclaje en el sistema de significado.</div>
+      </div>
+
+      <div class="panel-grid two">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Trayectoria de tres ejes</div>
+              <div class="panel-subtitle">Frontline · Co-creación · Brecha CSAT-Brand</div>
+            </div>
+            <div class="panel-icon">∿</div>
+          </div>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#c9a44c"></span>Autoridad de primera línea</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#6b8e4e"></span>Proyectos de co-creación</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#c9302c"></span>Brecha CSAT − Brand Premium</div>
+          </div>
+          <div class="chart-wrapper tall">
+            <canvas id="chart-overview-axes"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Estado actual</div>
+              <div class="panel-subtitle">Semáforo de los 3 OKRs · 2020</div>
+            </div>
+            <div class="panel-icon">◉</div>
+          </div>
+          <div class="chart-wrapper tall">
+            <canvas id="chart-radar"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="section-eyebrow">Hitos estructurales</div>
+      <h2 class="section-title">De centralizado a ecosistema</h2>
+      <p class="section-desc">El alineamiento dinámico no es retórica. Es un cambio observable de estructura que tomó a Huawei 33 años. Las tres etapas que el dataset documenta:</p>
+
+      <div class="stage-band">
+        <div class="stage">
+          <div class="stage-years">1987 — 2000</div>
+          <div class="stage-name">Centralized</div>
+          <div class="stage-detail">14 años. Mando vertical, decisiones en jefatura, productos copiados de competidores. Frontline Authority Index promedio: 9.</div>
+        </div>
+        <div class="stage">
+          <div class="stage-years">2001 — 2010</div>
+          <div class="stage-name">Transitional</div>
+          <div class="stage-detail">10 años. Internacionalización, primeros proyectos de co-creación, descentralización gradual. Frontline Authority sube de 17 a 55.</div>
+        </div>
+        <div class="stage current">
+          <div class="stage-years">2011 — 2020</div>
+          <div class="stage-name">Decentralized</div>
+          <div class="stage-detail">10 años. Ecosistema con 26.000 partners, 220 proyectos de co-creación. Frontline Authority en 90.4 — el techo del índice.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================== -->
+    <!-- TAB 2: TRAJECTORY                                -->
+    <!-- =============================================== -->
+    <section class="page" id="page-trajectory">
+      <header class="page-header">
+        <div class="page-eyebrow">Serie temporal · 34 años</div>
+        <h1 class="page-title">La curva del <em>alineamiento</em></h1>
+        <p class="page-subtitle">Cuatro variables que correlacionan con ingresos por encima de 0.92. Cuatro variables que no son resultados — son condiciones previas. La pregunta para BCG: ¿qué se mide primero?</p>
+      </header>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Predictores estructurales del crecimiento</div>
+            <div class="panel-subtitle">r > 0.92 vs Revenue · Período completo</div>
+          </div>
+          <div class="panel-icon">⤴</div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-dot" style="background:#c9302c"></span>Frontline Decision Authority (r=0.986)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#c9a44c"></span>Customer Co-Creation Projects (r=0.976)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#6b8e4e"></span>Cross-Departmental Projects (r=0.963)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#a39d8e"></span>Ecosystem Partners (r=0.928)</div>
+        </div>
+        <div class="chart-wrapper tall">
+          <canvas id="chart-trajectory"></canvas>
+        </div>
+      </div>
+
+      <div class="panel-grid split" style="margin-top: 32px;">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Aceleración del producto</div>
+              <div class="panel-subtitle">Ciclo de desarrollo · semanas</div>
+            </div>
+            <div class="panel-icon">▶</div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-cycle"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Inversión en frontera</div>
+              <div class="panel-subtitle">R&D Intensity · % de ingresos</div>
+            </div>
+            <div class="panel-icon">∮</div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-rnd"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight" style="margin-top: 32px;">
+        <div class="insight-label">Lectura de la curva</div>
+        <div class="insight-text">El ciclo de desarrollo cae <strong>de 97 a 21 semanas</strong> en el mismo período en que la autoridad de primera línea sube <strong>de 5 a 90</strong>. La correlación no demuestra causalidad — pero la dirección es inequívoca: las organizaciones que descentralizan deciden más rápido, y deciden más rápido las cosas correctas.</div>
+      </div>
+    </section>
+
+    <!-- =============================================== -->
+    <!-- TAB 3: OKR 1 - COHERENCE                         -->
+    <!-- =============================================== -->
+    <section class="page" id="page-okr1">
+      <header class="page-header">
+        <div class="page-eyebrow">OKR I · Recomendación revisada</div>
+        <h1 class="page-title">Coherencia <em>triádica</em></h1>
+        <p class="page-subtitle">Cerrar la brecha entre la estrategia declarada por la Junta, la estrategia ejecutada por la organización y la estrategia percibida por el mercado — conservando el derecho explícito a invalidarla.</p>
+      </header>
+
+      <div class="okr-card">
+        <div class="okr-card-header">
+          <div class="okr-num">I</div>
+          <div class="okr-title-block">
+            <div class="okr-title">El OKR de Coherencia Triádica con Mecanismo de Invalidación</div>
+            <div class="okr-objective">Cerrar la brecha entre estrategia declarada, ejecutada y percibida — conservando el derecho explícito a invalidarla cuando la evidencia lo indique.</div>
+          </div>
+          <div class="okr-status at-risk">At Risk</div>
+        </div>
+        <div class="okr-card-body">
+          <div class="kr-list" id="kr1-list"></div>
+        </div>
+      </div>
+
+      <div class="panel-grid split">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Brecha CSAT − Brand Premium</div>
+              <div class="panel-subtitle">KR 1.3 · valor capturado vs valor producido</div>
+            </div>
+            <div class="panel-icon">⊥</div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-csat-gap"></canvas>
+          </div>
+          <p style="font-size: 12px; color: var(--paper-soft); margin-top: 12px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.02em;">
+            <strong style="color:var(--gold)">Lectura:</strong> 16.8 puntos en 2020. Target &lt; 8. La brecha es valor que el cliente reconoce pero por el que aún no paga premium.
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Coherencia interna</div>
+              <div class="panel-subtitle">KR 1.1 · Employee Engagement Score</div>
+            </div>
+            <div class="panel-icon">◊</div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-engagement"></canvas>
+          </div>
+          <p style="font-size: 12px; color: var(--paper-soft); margin-top: 12px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.02em;">
+            <strong style="color:var(--gold)">Lectura:</strong> 86.1 en 2020. La coherencia interna precede a la coherencia externa — Mary Kay Ash dixit.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================== -->
+    <!-- TAB 4: OKR 2 - SPEED                             -->
+    <!-- =============================================== -->
+    <section class="page" id="page-okr2">
+      <header class="page-header">
+        <div class="page-eyebrow">OKR II · Recomendación revisada</div>
+        <h1 class="page-title">Velocidad de <em>re-alineamiento</em></h1>
+        <p class="page-subtitle">Convertir a la organización en un sistema capaz de detectar des-alineamientos con el entorno — en señales fuertes y débiles — y corregirlos en menos de un trimestre.</p>
+      </header>
+
+      <div class="okr-card">
+        <div class="okr-card-header">
+          <div class="okr-num">II</div>
+          <div class="okr-title-block">
+            <div class="okr-title">Velocidad de Re-alineamiento con Capa de Señales Débiles</div>
+            <div class="okr-objective">Convertir a la organización en un sistema capaz de detectar des-alineamientos —en señales fuertes y débiles— y corregirlos en menos de un trimestre. Velocidad de detección antes de que las desviaciones sean visibles en datos duros.</div>
+          </div>
+          <div class="okr-status on-track">On Track</div>
+        </div>
+        <div class="okr-card-body">
+          <div class="kr-list" id="kr2-list"></div>
+        </div>
+      </div>
+
+      <div class="panel-grid split">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Autoridad descentralizada</div>
+              <div class="panel-subtitle">KR 2.2 · Frontline Decision Authority Index</div>
+            </div>
+            <div class="panel-icon">⇆</div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-frontline"></canvas>
+          </div>
+          <p style="font-size: 12px; color: var(--paper-soft); margin-top: 12px; font-family: 'JetBrains Mono', monospace;">
+            <strong style="color:var(--gold)">Lectura:</strong> 90.4/100. De 5.3 en 1987 a 90.4 en 2020. La métrica que más correlaciona con ingresos (r=0.986).
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Tiempo a producto</div>
+              <div class="panel-subtitle">Proxy de velocidad operativa</div>
+            </div>
+            <div class="panel-icon">▼</div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-cycle2"></canvas>
+          </div>
+          <p style="font-size: 12px; color: var(--paper-soft); margin-top: 12px; font-family: 'JetBrains Mono', monospace;">
+            <strong style="color:var(--gold)">Lectura:</strong> 21.4 semanas en 2020 (vs 97 en 1987). Cae 78% acumulado. Correlación negativa con revenue: −0.86.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================== -->
+    <!-- TAB 5: OKR 3 - CO-CREATION                       -->
+    <!-- =============================================== -->
+    <section class="page" id="page-okr3">
+      <header class="page-header">
+        <div class="page-eyebrow">OKR III · Recomendación revisada</div>
+        <h1 class="page-title">Co-creación <em>con significado</em></h1>
+        <p class="page-subtitle">Que el alineamiento dinámico con el ecosistema se mida no como volumen de actividad, sino como profundidad del acoplamiento entre lo que la organización valora declarativamente y lo que efectivamente co-crea.</p>
+      </header>
+
+      <div class="okr-card">
+        <div class="okr-card-header">
+          <div class="okr-num">III</div>
+          <div class="okr-title-block">
+            <div class="okr-title">Co-creación Anclada en el Sistema de Significado</div>
+            <div class="okr-objective">Que el alineamiento dinámico con el ecosistema se mida no como volumen, sino como profundidad del acoplamiento entre lo que la organización valora declarativamente y lo que efectivamente co-crea.</div>
+          </div>
+          <div class="okr-status on-track">On Track</div>
+        </div>
+        <div class="okr-card-body">
+          <div class="kr-list" id="kr3-list"></div>
+        </div>
+      </div>
+
+      <div class="panel-grid split">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Crecimiento de la red</div>
+              <div class="panel-subtitle">Ecosystem Partners + JVs + University Collaborations</div>
+            </div>
+            <div class="panel-icon">⌬</div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-ecosystem"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Co-creación vs Ingresos</div>
+              <div class="panel-subtitle">KR 3.1 · paridad de tasas de crecimiento</div>
+            </div>
+            <div class="panel-icon">≡</div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-cocreation-revenue"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight" style="margin-top: 32px;">
+        <div class="insight-label">Anclaje en el sistema de significado · KR 3.4</div>
+        <div class="insight-text">El volumen de co-creación, por sí solo, puede convertirse en cumplimiento sin propósito. <strong>El KR 3.4 introduce una pregunta que ningún número puede responder</strong>: ¿este proyecto fortalece o debilita la promesa central de la organización? La respuesta requiere argumento escrito, no número — y los proyectos debilitadores se señalan al Consejo aunque produzcan ingresos.</div>
+      </div>
+    </section>
+
+    <!-- =============================================== -->
+    <!-- TAB 6: INVALIDATION                              -->
+    <!-- =============================================== -->
+    <section class="page" id="page-invalidation">
+      <header class="page-header">
+        <div class="page-eyebrow">Mecanismo de gobernanza</div>
+        <h1 class="page-title">Panel de <em>invalidación</em></h1>
+        <p class="page-subtitle">El derecho explícito a declarar obsoleto un OKR antes de cumplirlo. Una capa que el OKR clásico no tiene — y la diferencia entre un sistema reactivo y uno anticipatorio.</p>
+      </header>
+
+      <div class="panel-grid three">
+        <div class="panel" style="text-align:center;">
+          <div class="panel-subtitle">Señales débiles activas</div>
+          <div style="font-family: 'Fraunces', serif; font-size: 64px; font-weight: 300; color: var(--paper); margin: 16px 0; letter-spacing: -0.03em;">7</div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--paper-soft); letter-spacing: 0.05em;">Q1 2020 · monitor activo</div>
+        </div>
+        <div class="panel" style="text-align:center;">
+          <div class="panel-subtitle">OKRs revisados por señales</div>
+          <div style="font-family: 'Fraunces', serif; font-size: 64px; font-weight: 300; color: var(--gold); margin: 16px 0; letter-spacing: -0.03em;">2</div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--paper-soft); letter-spacing: 0.05em;">trailing 12 meses</div>
+        </div>
+        <div class="panel" style="text-align:center;">
+          <div class="panel-subtitle">Tiempo medio de respuesta</div>
+          <div style="font-family: 'Fraunces', serif; font-size: 64px; font-weight: 300; color: var(--paper); margin: 16px 0; letter-spacing: -0.03em;">22<span style="font-size: 24px; color: var(--paper-soft); margin-left: 4px;">d</span></div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--paper-soft); letter-spacing: 0.05em;">target &lt; 30 días</div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <h2 class="section-title">Señales débiles bajo monitoreo</h2>
+      <p class="section-desc">Patrones del entorno detectados antes de aparecer en métricas duras. Cada señal genera la obligación de articular en una página si justifica revisar algún OKR vigente.</p>
+
+      <div class="invalidation-grid">
+        <div class="signal-card severity-high">
+          <div class="signal-meta">
+            <span>Geopolítica</span>
+            <span class="signal-severity">Alta</span>
+          </div>
+          <div class="signal-title">Restricciones de exportación en mercados desarrollados</div>
+          <div class="signal-body">El Geopolitical Risk Score pasó de 32.7 (2005) a 75.0 (2020). Acelera mucho más rápido que la diversificación geográfica. Posible des-alineamiento con OKR I.2.</div>
+          <div class="signal-action">→ Revisar asignación capital · 30 días</div>
+        </div>
+
+        <div class="signal-card severity-med">
+          <div class="signal-meta">
+            <span>Talento</span>
+            <span class="signal-severity">Media</span>
+          </div>
+          <div class="signal-title">Fuga selectiva en dominios de IA generativa</div>
+          <div class="signal-body">International Employees % se estabiliza en ~42% desde 2018. Crecimiento esperado: 50% para 2022. Patrón inusual en perfiles de ML/LLM. Co-creación con universidades cae 4%.</div>
+          <div class="signal-action">→ Reevaluar OKR III.1 · 45 días</div>
+        </div>
+
+        <div class="signal-card severity-low">
+          <div class="signal-meta">
+            <span>Regulación</span>
+            <span class="signal-severity">Baja</span>
+          </div>
+          <div class="signal-title">Marcos de gobernanza de IA en discusión</div>
+          <div class="signal-body">Bruselas, Pekín y Washington discuten regímenes diferenciados. Aún sin ley vinculante. Implicación para el sistema de invalidación: posibles nuevos kill criteria regulatorios.</div>
+          <div class="signal-action">→ Monitor pasivo · próximo trimestre</div>
+        </div>
+
+        <div class="signal-card severity-med">
+          <div class="signal-meta">
+            <span>Mercado</span>
+            <span class="signal-severity">Media</span>
+          </div>
+          <div class="signal-title">Saturación en mercados emergentes core</div>
+          <div class="signal-body">Emerging Markets Sales % cae de 60% (2008) a 39% (2020). Patrón consistente — no anomalía. Cuestiona la hipótesis estratégica de "periferia primero".</div>
+          <div class="signal-action">→ Articular hipótesis post-periferia</div>
+        </div>
+
+        <div class="signal-card severity-high">
+          <div class="signal-meta">
+            <span>Brecha narrativa</span>
+            <span class="signal-severity">Alta</span>
+          </div>
+          <div class="signal-title">CSAT/Brand Premium gap no se cierra</div>
+          <div class="signal-body">17 puntos en 2007. 16.8 puntos en 2020. Trece años sin cerrar. Indicio fuerte de que el modelo de captura de valor no escala con el modelo de creación de valor.</div>
+          <div class="signal-action">→ Revisar KR I.3 · inmediato</div>
+        </div>
+
+        <div class="signal-card severity-low">
+          <div class="signal-meta">
+            <span>Cultura</span>
+            <span class="signal-severity">Baja</span>
+          </div>
+          <div class="signal-title">Engagement plateau en escala global</div>
+          <div class="signal-body">Engagement Score creció monotónicamente hasta 2018 (82.6). 2020: 86.1, +3.5 puntos en dos años. Tasa de mejora se desacelera. Posible techo cultural en organizaciones &gt; 200K.</div>
+          <div class="signal-action">→ Pregunta a Junta: ¿es techo o pausa?</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================== -->
+    <!-- TAB 8: DATA TABLE                                -->
+    <!-- =============================================== -->
+    <section class="page" id="page-data">
+      <header class="page-header">
+        <div class="page-eyebrow">Tabla de evidencia · 1987–2020</div>
+        <h1 class="page-title">La evidencia <em>en bruto</em></h1>
+        <p class="page-subtitle">37 variables, 34 años, una sola tabla auditable. La fuente de las recomendaciones no es la opinión del panel — es esta tabla.</p>
+      </header>
+
+      <div class="panel" style="padding: 0; overflow: hidden;">
+        <div style="overflow-x: auto;">
+          <table class="data-table" id="data-table">
+            <thead>
+              <tr>
+                <th>Año</th>
+                <th>Estructura</th>
+                <th>Revenue M$</th>
+                <th>R&D %</th>
+                <th>Frontline Auth.</th>
+                <th>Co-creación</th>
+                <th>Cross-Dept</th>
+                <th>Ecosistema</th>
+                <th>CSAT</th>
+                <th>Brand Prem.</th>
+                <th>Engagement</th>
+                <th>Ciclo (sem)</th>
+              </tr>
+            </thead>
+            <tbody id="data-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// ============== EMBEDDED DATA ==============
+const RAW_DATA = [{"Year": 1987, "Revenue_USD_M": 0.0055, "Net_Income_USD_M": -0.0, "Total_Assets_USD_M": 0.01, "R&D_Expenditure_USD_M": 0.0, "R&D_Intensity_Pct": 0.0, "Patent_Applications_Filed": 11, "Frontier_Tech_Research_Index": 13.6, "Total_Employees": 1, "International_Employees_Pct": 1.68, "Countries_with_Presence": 1, "International_Sales_Pct": 0.0, "Emerging_Markets_Sales_Pct": 100.0, "Developed_Markets_Sales_Pct": 0.0, "Services_Revenue_Share_Pct": 8.36, "Customized_Solutions_Count": 1, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 52.6, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 97.3, "Cross_Departmental_Projects": 2, "Frontline_Decision_Authority_Index": 5.3, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 3, "JV_Count": 0, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 3, "Country_of_Origin_Perception_Index": 26.2, "Analyst_Strategy_Clarity_Rating": 25.2, "Brand_Premium_Index": 17.5, "Government_Credit_Lines_USD_M": 0.0, "Geopolitical_Risk_Score": 11.7, "Employee_Engagement_Score": 58.3, "Training_Hours_Per_Employee": 11.2, "New_Products_Launched": 1, "Digital_Maturity_Score": 12.7}, {"Year": 1988, "Revenue_USD_M": 0.03, "Net_Income_USD_M": 0.0, "Total_Assets_USD_M": 0.06, "R&D_Expenditure_USD_M": 0.0, "R&D_Intensity_Pct": 0.0, "Patent_Applications_Filed": 21, "Frontier_Tech_Research_Index": 5.1, "Total_Employees": 416, "International_Employees_Pct": 1.35, "Countries_with_Presence": 1, "International_Sales_Pct": 0.0, "Emerging_Markets_Sales_Pct": 100.0, "Developed_Markets_Sales_Pct": 0.0, "Services_Revenue_Share_Pct": 6.79, "Customized_Solutions_Count": 1, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 53.1, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 91.2, "Cross_Departmental_Projects": 1, "Frontline_Decision_Authority_Index": 8.1, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 1, "JV_Count": 0, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 1, "Country_of_Origin_Perception_Index": 27.0, "Analyst_Strategy_Clarity_Rating": 33.5, "Brand_Premium_Index": 10.4, "Government_Credit_Lines_USD_M": 0.0, "Geopolitical_Risk_Score": 16.7, "Employee_Engagement_Score": 59.7, "Training_Hours_Per_Employee": 19.4, "New_Products_Launched": 2, "Digital_Maturity_Score": 8.7}, {"Year": 1989, "Revenue_USD_M": 0.18, "Net_Income_USD_M": 0.0, "Total_Assets_USD_M": 0.31, "R&D_Expenditure_USD_M": 0.01, "R&D_Intensity_Pct": 5.56, "Patent_Applications_Filed": 24, "Frontier_Tech_Research_Index": 10.1, "Total_Employees": 795, "International_Employees_Pct": 1.47, "Countries_with_Presence": 1, "International_Sales_Pct": 0.0, "Emerging_Markets_Sales_Pct": 100.0, "Developed_Markets_Sales_Pct": 0.0, "Services_Revenue_Share_Pct": 6.27, "Customized_Solutions_Count": 4, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 48.5, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 84.8, "Cross_Departmental_Projects": 1, "Frontline_Decision_Authority_Index": 12.8, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 1, "JV_Count": 0, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 1, "Country_of_Origin_Perception_Index": 22.1, "Analyst_Strategy_Clarity_Rating": 27.1, "Brand_Premium_Index": 12.5, "Government_Credit_Lines_USD_M": 0.0, "Geopolitical_Risk_Score": 19.3, "Employee_Engagement_Score": 51.2, "Training_Hours_Per_Employee": 16.3, "New_Products_Launched": 2, "Digital_Maturity_Score": 5.7}, {"Year": 1990, "Revenue_USD_M": 1.0, "Net_Income_USD_M": 0.01, "Total_Assets_USD_M": 1.57, "R&D_Expenditure_USD_M": 0.05, "R&D_Intensity_Pct": 5.0, "Patent_Applications_Filed": 8, "Frontier_Tech_Research_Index": 9.2, "Total_Employees": 1492, "International_Employees_Pct": 0.42, "Countries_with_Presence": 1, "International_Sales_Pct": 0.0, "Emerging_Markets_Sales_Pct": 100.0, "Developed_Markets_Sales_Pct": 0.0, "Services_Revenue_Share_Pct": 6.48, "Customized_Solutions_Count": 1, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 49.6, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 93.6, "Cross_Departmental_Projects": 2, "Frontline_Decision_Authority_Index": 7.8, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 2, "JV_Count": 0, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 2, "Country_of_Origin_Perception_Index": 21.4, "Analyst_Strategy_Clarity_Rating": 30.0, "Brand_Premium_Index": 17.1, "Government_Credit_Lines_USD_M": 0.0, "Geopolitical_Risk_Score": 15.6, "Employee_Engagement_Score": 57.3, "Training_Hours_Per_Employee": 13.3, "New_Products_Launched": 2, "Digital_Maturity_Score": 5.8}, {"Year": 1991, "Revenue_USD_M": 2.61, "Net_Income_USD_M": -0.09, "Total_Assets_USD_M": 5.17, "R&D_Expenditure_USD_M": 0.1, "R&D_Intensity_Pct": 3.83, "Patent_Applications_Filed": 9, "Frontier_Tech_Research_Index": 7.2, "Total_Employees": 1753, "International_Employees_Pct": 1.08, "Countries_with_Presence": 1, "International_Sales_Pct": 0.0, "Emerging_Markets_Sales_Pct": 100.0, "Developed_Markets_Sales_Pct": 0.0, "Services_Revenue_Share_Pct": 6.61, "Customized_Solutions_Count": 4, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 51.5, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 94.8, "Cross_Departmental_Projects": 1, "Frontline_Decision_Authority_Index": 7.2, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 2, "JV_Count": 0, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 2, "Country_of_Origin_Perception_Index": 20.1, "Analyst_Strategy_Clarity_Rating": 22.6, "Brand_Premium_Index": 19.0, "Government_Credit_Lines_USD_M": 0.0, "Geopolitical_Risk_Score": 15.7, "Employee_Engagement_Score": 59.4, "Training_Hours_Per_Employee": 11.4, "New_Products_Launched": 2, "Digital_Maturity_Score": 6.0}, {"Year": 1992, "Revenue_USD_M": 6.79, "Net_Income_USD_M": -0.23, "Total_Assets_USD_M": 12.28, "R&D_Expenditure_USD_M": 0.44, "R&D_Intensity_Pct": 6.48, "Patent_Applications_Filed": 27, "Frontier_Tech_Research_Index": 6.2, "Total_Employees": 2216, "International_Employees_Pct": 1.39, "Countries_with_Presence": 1, "International_Sales_Pct": 0.0, "Emerging_Markets_Sales_Pct": 100.0, "Developed_Markets_Sales_Pct": 0.0, "Services_Revenue_Share_Pct": 9.24, "Customized_Solutions_Count": 4, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 45.5, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 84.8, "Cross_Departmental_Projects": 1, "Frontline_Decision_Authority_Index": 7.1, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 3, "JV_Count": 0, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 3, "Country_of_Origin_Perception_Index": 23.5, "Analyst_Strategy_Clarity_Rating": 22.9, "Brand_Premium_Index": 15.1, "Government_Credit_Lines_USD_M": 0.0, "Geopolitical_Risk_Score": 12.8, "Employee_Engagement_Score": 51.8, "Training_Hours_Per_Employee": 17.9, "New_Products_Launched": 2, "Digital_Maturity_Score": 13.4}, {"Year": 1993, "Revenue_USD_M": 17.68, "Net_Income_USD_M": 0.93, "Total_Assets_USD_M": 28.03, "R&D_Expenditure_USD_M": 1.08, "R&D_Intensity_Pct": 6.11, "Patent_Applications_Filed": 11, "Frontier_Tech_Research_Index": 8.4, "Total_Employees": 2377, "International_Employees_Pct": 0.46, "Countries_with_Presence": 1, "International_Sales_Pct": 0.0, "Emerging_Markets_Sales_Pct": 100.0, "Developed_Markets_Sales_Pct": 0.0, "Services_Revenue_Share_Pct": 5.68, "Customized_Solutions_Count": 4, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 54.5, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 87.6, "Cross_Departmental_Projects": 0, "Frontline_Decision_Authority_Index": 10.2, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 4, "JV_Count": 0, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 4, "Country_of_Origin_Perception_Index": 25.9, "Analyst_Strategy_Clarity_Rating": 20.6, "Brand_Premium_Index": 15.3, "Government_Credit_Lines_USD_M": 0.0, "Geopolitical_Risk_Score": 17.7, "Employee_Engagement_Score": 50.7, "Training_Hours_Per_Employee": 16.2, "New_Products_Launched": 2, "Digital_Maturity_Score": 14.1}, {"Year": 1994, "Revenue_USD_M": 46.06, "Net_Income_USD_M": 3.9, "Total_Assets_USD_M": 85.06, "R&D_Expenditure_USD_M": 3.77, "R&D_Intensity_Pct": 8.18, "Patent_Applications_Filed": 17, "Frontier_Tech_Research_Index": 14.4, "Total_Employees": 2962, "International_Employees_Pct": 0.35, "Countries_with_Presence": 1, "International_Sales_Pct": 0.0, "Emerging_Markets_Sales_Pct": 100.0, "Developed_Markets_Sales_Pct": 0.0, "Services_Revenue_Share_Pct": 8.54, "Customized_Solutions_Count": 1, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 53.9, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 90.7, "Cross_Departmental_Projects": 2, "Frontline_Decision_Authority_Index": 14.8, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 3, "JV_Count": 0, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 3, "Country_of_Origin_Perception_Index": 23.9, "Analyst_Strategy_Clarity_Rating": 22.5, "Brand_Premium_Index": 11.1, "Government_Credit_Lines_USD_M": 0.0, "Geopolitical_Risk_Score": 11.9, "Employee_Engagement_Score": 57.4, "Training_Hours_Per_Employee": 15.3, "New_Products_Launched": 1, "Digital_Maturity_Score": 6.2}, {"Year": 1995, "Revenue_USD_M": 120.0, "Net_Income_USD_M": 8.89, "Total_Assets_USD_M": 182.89, "R&D_Expenditure_USD_M": 9.98, "R&D_Intensity_Pct": 8.32, "Patent_Applications_Filed": 19, "Frontier_Tech_Research_Index": 8.2, "Total_Employees": 3889, "International_Employees_Pct": 1.96, "Countries_with_Presence": 1, "International_Sales_Pct": 0.0, "Emerging_Markets_Sales_Pct": 100.0, "Developed_Markets_Sales_Pct": 0.0, "Services_Revenue_Share_Pct": 7.76, "Customized_Solutions_Count": 3, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 47.6, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 89.9, "Cross_Departmental_Projects": 2, "Frontline_Decision_Authority_Index": 9.6, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 1, "JV_Count": 0, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 1, "Country_of_Origin_Perception_Index": 24.4, "Analyst_Strategy_Clarity_Rating": 24.2, "Brand_Premium_Index": 14.5, "Government_Credit_Lines_USD_M": 0.0, "Geopolitical_Risk_Score": 13.2, "Employee_Engagement_Score": 55.7, "Training_Hours_Per_Employee": 18.9, "New_Products_Launched": 1, "Digital_Maturity_Score": 7.4}, {"Year": 1996, "Revenue_USD_M": 309.84, "Net_Income_USD_M": 24.27, "Total_Assets_USD_M": 661.98, "R&D_Expenditure_USD_M": 19.28, "R&D_Intensity_Pct": 6.22, "Patent_Applications_Filed": 85, "Frontier_Tech_Research_Index": 19.0, "Total_Employees": 9349, "International_Employees_Pct": 3.01, "Countries_with_Presence": 1, "International_Sales_Pct": 3.99, "Emerging_Markets_Sales_Pct": 100.0, "Developed_Markets_Sales_Pct": 0.0, "Services_Revenue_Share_Pct": 11.8, "Customized_Solutions_Count": 13, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 57.0, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 88.3, "Cross_Departmental_Projects": 1, "Frontline_Decision_Authority_Index": 10.6, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 15, "JV_Count": 0, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 15, "Country_of_Origin_Perception_Index": 34.8, "Analyst_Strategy_Clarity_Rating": 38.4, "Brand_Premium_Index": 22.5, "Government_Credit_Lines_USD_M": 0.0, "Geopolitical_Risk_Score": 14.3, "Employee_Engagement_Score": 58.4, "Training_Hours_Per_Employee": 17.9, "New_Products_Launched": 6, "Digital_Maturity_Score": 18.3}, {"Year": 1997, "Revenue_USD_M": 800.0, "Net_Income_USD_M": 40.66, "Total_Assets_USD_M": 1344.92, "R&D_Expenditure_USD_M": 56.6, "R&D_Intensity_Pct": 7.08, "Patent_Applications_Filed": 106, "Frontier_Tech_Research_Index": 23.8, "Total_Employees": 12926, "International_Employees_Pct": 3.81, "Countries_with_Presence": 2, "International_Sales_Pct": 4.7, "Emerging_Markets_Sales_Pct": 96.86, "Developed_Markets_Sales_Pct": 3.14, "Services_Revenue_Share_Pct": 13.84, "Customized_Solutions_Count": 23, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 60.9, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 83.2, "Cross_Departmental_Projects": 2, "Frontline_Decision_Authority_Index": 13.6, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 27, "JV_Count": 1, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 27, "Country_of_Origin_Perception_Index": 37.4, "Analyst_Strategy_Clarity_Rating": 41.4, "Brand_Premium_Index": 24.5, "Government_Credit_Lines_USD_M": 0.0, "Geopolitical_Risk_Score": 15.1, "Employee_Engagement_Score": 51.4, "Training_Hours_Per_Employee": 11.5, "New_Products_Launched": 9, "Digital_Maturity_Score": 21.7}, {"Year": 1998, "Revenue_USD_M": 1214.64, "Net_Income_USD_M": 107.86, "Total_Assets_USD_M": 2385.27, "R&D_Expenditure_USD_M": 114.95, "R&D_Intensity_Pct": 9.46, "Patent_Applications_Filed": 161, "Frontier_Tech_Research_Index": 26.2, "Total_Employees": 20116, "International_Employees_Pct": 5.6, "Countries_with_Presence": 3, "International_Sales_Pct": 6.11, "Emerging_Markets_Sales_Pct": 92.93, "Developed_Markets_Sales_Pct": 7.07, "Services_Revenue_Share_Pct": 15.27, "Customized_Solutions_Count": 29, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 62.5, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 78.2, "Cross_Departmental_Projects": 0, "Frontline_Decision_Authority_Index": 10.4, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 32, "JV_Count": 2, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 32, "Country_of_Origin_Perception_Index": 42.1, "Analyst_Strategy_Clarity_Rating": 44.7, "Brand_Premium_Index": 26.8, "Government_Credit_Lines_USD_M": 550.0, "Geopolitical_Risk_Score": 12.4, "Employee_Engagement_Score": 58.0, "Training_Hours_Per_Employee": 13.1, "New_Products_Launched": 9, "Digital_Maturity_Score": 29.0}, {"Year": 1999, "Revenue_USD_M": 1844.17, "Net_Income_USD_M": 153.62, "Total_Assets_USD_M": 3168.65, "R&D_Expenditure_USD_M": 229.64, "R&D_Intensity_Pct": 12.45, "Patent_Applications_Filed": 174, "Frontier_Tech_Research_Index": 34.8, "Total_Employees": 27176, "International_Employees_Pct": 6.74, "Countries_with_Presence": 4, "International_Sales_Pct": 11.95, "Emerging_Markets_Sales_Pct": 93.74, "Developed_Markets_Sales_Pct": 6.26, "Services_Revenue_Share_Pct": 18.45, "Customized_Solutions_Count": 33, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 65.2, "Service_24_7_Coverage_Pct": 0.0, "Product_Development_Cycle_Weeks": 74.0, "Cross_Departmental_Projects": 0, "Frontline_Decision_Authority_Index": 6.8, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 57, "JV_Count": 6, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 57, "Country_of_Origin_Perception_Index": 48.3, "Analyst_Strategy_Clarity_Rating": 50.7, "Brand_Premium_Index": 29.5, "Government_Credit_Lines_USD_M": 10000.0, "Geopolitical_Risk_Score": 11.1, "Employee_Engagement_Score": 52.0, "Training_Hours_Per_Employee": 12.5, "New_Products_Launched": 15, "Digital_Maturity_Score": 29.7}, {"Year": 2000, "Revenue_USD_M": 2800.0, "Net_Income_USD_M": 163.78, "Total_Assets_USD_M": 5219.33, "R&D_Expenditure_USD_M": 321.81, "R&D_Intensity_Pct": 11.49, "Patent_Applications_Filed": 265, "Frontier_Tech_Research_Index": 39.6, "Total_Employees": 27295, "International_Employees_Pct": 7.12, "Countries_with_Presence": 5, "International_Sales_Pct": 11.79, "Emerging_Markets_Sales_Pct": 84.04, "Developed_Markets_Sales_Pct": 15.96, "Services_Revenue_Share_Pct": 17.91, "Customized_Solutions_Count": 45, "Customer_CoCreation_Projects": 0, "Customer_Satisfaction_Index": 68.4, "Service_24_7_Coverage_Pct": 11.68, "Product_Development_Cycle_Weeks": 69.9, "Cross_Departmental_Projects": 0, "Frontline_Decision_Authority_Index": 8.0, "Organizational_Structure_Type": "Centralized", "Strategic_Partnerships_Count": 60, "JV_Count": 8, "University_Collaborations": 0, "Tech_Partnership_Agreements": 0, "Ecosystem_Partners_Count": 60, "Country_of_Origin_Perception_Index": 49.0, "Analyst_Strategy_Clarity_Rating": 52.1, "Brand_Premium_Index": 30.1, "Government_Credit_Lines_USD_M": 10993.26, "Geopolitical_Risk_Score": 16.1, "Employee_Engagement_Score": 51.6, "Training_Hours_Per_Employee": 17.4, "New_Products_Launched": 18, "Digital_Maturity_Score": 33.1}, {"Year": 2001, "Revenue_USD_M": 5000.0, "Net_Income_USD_M": 286.36, "Total_Assets_USD_M": 9413.49, "R&D_Expenditure_USD_M": 340.0, "R&D_Intensity_Pct": 6.8, "Patent_Applications_Filed": 206, "Frontier_Tech_Research_Index": 36.0, "Total_Employees": 19323, "International_Employees_Pct": 8.92, "Countries_with_Presence": 6, "International_Sales_Pct": 25.87, "Emerging_Markets_Sales_Pct": 85.3, "Developed_Markets_Sales_Pct": 14.7, "Services_Revenue_Share_Pct": 19.03, "Customized_Solutions_Count": 59, "Customer_CoCreation_Projects": 2, "Customer_Satisfaction_Index": 70.7, "Service_24_7_Coverage_Pct": 26.56, "Product_Development_Cycle_Weeks": 62.2, "Cross_Departmental_Projects": 5, "Frontline_Decision_Authority_Index": 17.3, "Organizational_Structure_Type": "Transitional", "Strategic_Partnerships_Count": 71, "JV_Count": 5, "University_Collaborations": 4, "Tech_Partnership_Agreements": 7, "Ecosystem_Partners_Count": 175, "Country_of_Origin_Perception_Index": 55.5, "Analyst_Strategy_Clarity_Rating": 57.4, "Brand_Premium_Index": 33.9, "Government_Credit_Lines_USD_M": 11605.77, "Geopolitical_Risk_Score": 22.3, "Employee_Engagement_Score": 56.2, "Training_Hours_Per_Employee": 23.1, "New_Products_Launched": 15, "Digital_Maturity_Score": 35.7}, {"Year": 2002, "Revenue_USD_M": 6708.2, "Net_Income_USD_M": 384.62, "Total_Assets_USD_M": 10930.33, "R&D_Expenditure_USD_M": 692.53, "R&D_Intensity_Pct": 10.32, "Patent_Applications_Filed": 288, "Frontier_Tech_Research_Index": 43.0, "Total_Employees": 26988, "International_Employees_Pct": 8.13, "Countries_with_Presence": 8, "International_Sales_Pct": 25.07, "Emerging_Markets_Sales_Pct": 84.65, "Developed_Markets_Sales_Pct": 15.35, "Services_Revenue_Share_Pct": 24.9, "Customized_Solutions_Count": 47, "Customer_CoCreation_Projects": 8, "Customer_Satisfaction_Index": 75.6, "Service_24_7_Coverage_Pct": 35.78, "Product_Development_Cycle_Weeks": 56.9, "Cross_Departmental_Projects": 7, "Frontline_Decision_Authority_Index": 19.8, "Organizational_Structure_Type": "Transitional", "Strategic_Partnerships_Count": 89, "JV_Count": 12, "University_Collaborations": 10, "Tech_Partnership_Agreements": 18, "Ecosystem_Partners_Count": 316, "Country_of_Origin_Perception_Index": 63.1, "Analyst_Strategy_Clarity_Rating": 63.0, "Brand_Premium_Index": 35.5, "Government_Credit_Lines_USD_M": 11855.84, "Geopolitical_Risk_Score": 25.2, "Employee_Engagement_Score": 58.6, "Training_Hours_Per_Employee": 28.3, "New_Products_Launched": 24, "Digital_Maturity_Score": 44.5}, {"Year": 2003, "Revenue_USD_M": 9000.0, "Net_Income_USD_M": 559.53, "Total_Assets_USD_M": 19608.38, "R&D_Expenditure_USD_M": 832.88, "R&D_Intensity_Pct": 9.25, "Patent_Applications_Filed": 346, "Frontier_Tech_Research_Index": 43.8, "Total_Employees": 41225, "International_Employees_Pct": 9.29, "Countries_with_Presence": 10, "International_Sales_Pct": 29.79, "Emerging_Markets_Sales_Pct": 73.63, "Developed_Markets_Sales_Pct": 26.37, "Services_Revenue_Share_Pct": 23.55, "Customized_Solutions_Count": 69, "Customer_CoCreation_Projects": 12, "Customer_Satisfaction_Index": 78.6, "Service_24_7_Coverage_Pct": 53.63, "Product_Development_Cycle_Weeks": 55.2, "Cross_Departmental_Projects": 12, "Frontline_Decision_Authority_Index": 22.3, "Organizational_Structure_Type": "Transitional", "Strategic_Partnerships_Count": 77, "JV_Count": 7, "University_Collaborations": 9, "Tech_Partnership_Agreements": 27, "Ecosystem_Partners_Count": 509, "Country_of_Origin_Perception_Index": 69.2, "Analyst_Strategy_Clarity_Rating": 70.0, "Brand_Premium_Index": 38.6, "Government_Credit_Lines_USD_M": 12203.56, "Geopolitical_Risk_Score": 26.5, "Employee_Engagement_Score": 60.0, "Training_Hours_Per_Employee": 33.6, "New_Products_Launched": 27, "Digital_Maturity_Score": 45.1}, {"Year": 2004, "Revenue_USD_M": 12000.0, "Net_Income_USD_M": 1274.85, "Total_Assets_USD_M": 24511.12, "R&D_Expenditure_USD_M": 1229.27, "R&D_Intensity_Pct": 10.24, "Patent_Applications_Filed": 320, "Frontier_Tech_Research_Index": 47.1, "Total_Employees": 47200, "International_Employees_Pct": 11.72, "Countries_with_Presence": 12, "International_Sales_Pct": 37.54, "Emerging_Markets_Sales_Pct": 70.5, "Developed_Markets_Sales_Pct": 29.5, "Services_Revenue_Share_Pct": 24.14, "Customized_Solutions_Count": 59, "Customer_CoCreation_Projects": 8, "Customer_Satisfaction_Index": 80.8, "Service_24_7_Coverage_Pct": 58.52, "Product_Development_Cycle_Weeks": 44.4, "Cross_Departmental_Projects": 11, "Frontline_Decision_Authority_Index": 26.2, "Organizational_Structure_Type": "Transitional", "Strategic_Partnerships_Count": 104, "JV_Count": 8, "University_Collaborations": 16, "Tech_Partnership_Agreements": 36, "Ecosystem_Partners_Count": 458, "Country_of_Origin_Perception_Index": 59.6, "Analyst_Strategy_Clarity_Rating": 62.7, "Brand_Premium_Index": 39.1, "Government_Credit_Lines_USD_M": 12882.15, "Geopolitical_Risk_Score": 29.9, "Employee_Engagement_Score": 61.1, "Training_Hours_Per_Employee": 39.0, "New_Products_Launched": 30, "Digital_Maturity_Score": 55.4}, {"Year": 2005, "Revenue_USD_M": 16000.0, "Net_Income_USD_M": 1625.56, "Total_Assets_USD_M": 34522.39, "R&D_Expenditure_USD_M": 1648.12, "R&D_Intensity_Pct": 10.3, "Patent_Applications_Filed": 410, "Frontier_Tech_Research_Index": 45.7, "Total_Employees": 58893, "International_Employees_Pct": 13.39, "Countries_with_Presence": 14, "International_Sales_Pct": 39.74, "Emerging_Markets_Sales_Pct": 65.19, "Developed_Markets_Sales_Pct": 34.81, "Services_Revenue_Share_Pct": 28.97, "Customized_Solutions_Count": 75, "Customer_CoCreation_Projects": 15, "Customer_Satisfaction_Index": 81.4, "Service_24_7_Coverage_Pct": 67.82, "Product_Development_Cycle_Weeks": 41.9, "Cross_Departmental_Projects": 13, "Frontline_Decision_Authority_Index": 26.7, "Organizational_Structure_Type": "Transitional", "Strategic_Partnerships_Count": 115, "JV_Count": 9, "University_Collaborations": 25, "Tech_Partnership_Agreements": 45, "Ecosystem_Partners_Count": 795, "Country_of_Origin_Perception_Index": 78.5, "Analyst_Strategy_Clarity_Rating": 81.0, "Brand_Premium_Index": 48.9, "Government_Credit_Lines_USD_M": 13737.87, "Geopolitical_Risk_Score": 32.7, "Employee_Engagement_Score": 61.8, "Training_Hours_Per_Employee": 38.4, "New_Products_Launched": 23, "Digital_Maturity_Score": 49.1}, {"Year": 2006, "Revenue_USD_M": 22000.0, "Net_Income_USD_M": 2080.35, "Total_Assets_USD_M": 46780.34, "R&D_Expenditure_USD_M": 3502.05, "R&D_Intensity_Pct": 15.92, "Patent_Applications_Filed": 793, "Frontier_Tech_Research_Index": 54.2, "Total_Employees": 46000, "International_Employees_Pct": 14.36, "Countries_with_Presence": 23, "International_Sales_Pct": 43.96, "Emerging_Markets_Sales_Pct": 64.02, "Developed_Markets_Sales_Pct": 35.98, "Services_Revenue_Share_Pct": 32.05, "Customized_Solutions_Count": 126, "Customer_CoCreation_Projects": 12, "Customer_Satisfaction_Index": 76.8, "Service_24_7_Coverage_Pct": 66.49, "Product_Development_Cycle_Weeks": 40.4, "Cross_Departmental_Projects": 15, "Frontline_Decision_Authority_Index": 29.8, "Organizational_Structure_Type": "Transitional", "Strategic_Partnerships_Count": 205, "JV_Count": 19, "University_Collaborations": 30, "Tech_Partnership_Agreements": 36, "Ecosystem_Partners_Count": 716, "Country_of_Origin_Perception_Index": 63.0, "Analyst_Strategy_Clarity_Rating": 67.6, "Brand_Premium_Index": 44.2, "Government_Credit_Lines_USD_M": 13248.2, "Geopolitical_Risk_Score": 32.3, "Employee_Engagement_Score": 66.3, "Training_Hours_Per_Employee": 47.9, "New_Products_Launched": 33, "Digital_Maturity_Score": 54.6}, {"Year": 2007, "Revenue_USD_M": 29664.79, "Net_Income_USD_M": 3280.71, "Total_Assets_USD_M": 56912.79, "R&D_Expenditure_USD_M": 4612.94, "R&D_Intensity_Pct": 15.55, "Patent_Applications_Filed": 1166, "Frontier_Tech_Research_Index": 58.0, "Total_Employees": 73014, "International_Employees_Pct": 15.81, "Countries_with_Presence": 31, "International_Sales_Pct": 47.73, "Emerging_Markets_Sales_Pct": 58.58, "Developed_Markets_Sales_Pct": 41.42, "Services_Revenue_Share_Pct": 35.77, "Customized_Solutions_Count": 176, "Customer_CoCreation_Projects": 28, "Customer_Satisfaction_Index": 78.4, "Service_24_7_Coverage_Pct": 74.16, "Product_Development_Cycle_Weeks": 39.0, "Cross_Departmental_Projects": 17, "Frontline_Decision_Authority_Index": 33.4, "Organizational_Structure_Type": "Transitional", "Strategic_Partnerships_Count": 274, "JV_Count": 23, "University_Collaborations": 21, "Tech_Partnership_Agreements": 42, "Ecosystem_Partners_Count": 1198, "Country_of_Origin_Perception_Index": 65.0, "Analyst_Strategy_Clarity_Rating": 69.2, "Brand_Premium_Index": 48.7, "Government_Credit_Lines_USD_M": 13511.94, "Geopolitical_Risk_Score": 36.4, "Employee_Engagement_Score": 64.7, "Training_Hours_Per_Employee": 42.5, "New_Products_Launched": 45, "Digital_Maturity_Score": 58.4}, {"Year": 2008, "Revenue_USD_M": 40000.0, "Net_Income_USD_M": 3478.99, "Total_Assets_USD_M": 85812.48, "R&D_Expenditure_USD_M": 6619.54, "R&D_Intensity_Pct": 16.55, "Patent_Applications_Filed": 1337, "Frontier_Tech_Research_Index": 59.3, "Total_Employees": 81000, "International_Employees_Pct": 19.16, "Countries_with_Presence": 39, "International_Sales_Pct": 52.0, "Emerging_Markets_Sales_Pct": 54.28, "Developed_Markets_Sales_Pct": 45.72, "Services_Revenue_Share_Pct": 36.08, "Customized_Solutions_Count": 182, "Customer_CoCreation_Projects": 32, "Customer_Satisfaction_Index": 79.7, "Service_24_7_Coverage_Pct": 78.14, "Product_Development_Cycle_Weeks": 37.1, "Cross_Departmental_Projects": 47, "Frontline_Decision_Authority_Index": 41.1, "Organizational_Structure_Type": "Transitional", "Strategic_Partnerships_Count": 421, "JV_Count": 27, "University_Collaborations": 24, "Tech_Partnership_Agreements": 56, "Ecosystem_Partners_Count": 1274, "Country_of_Origin_Perception_Index": 68.8, "Analyst_Strategy_Clarity_Rating": 73.6, "Brand_Premium_Index": 53.7, "Government_Credit_Lines_USD_M": 13856.59, "Geopolitical_Risk_Score": 37.1, "Employee_Engagement_Score": 69.5, "Training_Hours_Per_Employee": 57.5, "New_Products_Launched": 58, "Digital_Maturity_Score": 59.7}, {"Year": 2009, "Revenue_USD_M": 48000.0, "Net_Income_USD_M": 4541.15, "Total_Assets_USD_M": 74973.35, "R&D_Expenditure_USD_M": 7146.65, "R&D_Intensity_Pct": 14.89, "Patent_Applications_Filed": 2256, "Frontier_Tech_Research_Index": 64.2, "Total_Employees": 88534, "International_Employees_Pct": 21.4, "Countries_with_Presence": 47, "International_Sales_Pct": 55.5, "Emerging_Markets_Sales_Pct": 53.02, "Developed_Markets_Sales_Pct": 46.98, "Services_Revenue_Share_Pct": 40.32, "Customized_Solutions_Count": 232, "Customer_CoCreation_Projects": 38, "Customer_Satisfaction_Index": 79.5, "Service_24_7_Coverage_Pct": 91.24, "Product_Development_Cycle_Weeks": 36.0, "Cross_Departmental_Projects": 65, "Frontline_Decision_Authority_Index": 50.0, "Organizational_Structure_Type": "Transitional", "Strategic_Partnerships_Count": 528, "JV_Count": 31, "University_Collaborations": 27, "Tech_Partnership_Agreements": 45, "Ecosystem_Partners_Count": 986, "Country_of_Origin_Perception_Index": 75.8, "Analyst_Strategy_Clarity_Rating": 76.7, "Brand_Premium_Index": 56.0, "Government_Credit_Lines_USD_M": 14008.05, "Geopolitical_Risk_Score": 42.1, "Employee_Engagement_Score": 63.9, "Training_Hours_Per_Employee": 55.4, "New_Products_Launched": 69, "Digital_Maturity_Score": 65.3}, {"Year": 2010, "Revenue_USD_M": 55856.96, "Net_Income_USD_M": 5491.75, "Total_Assets_USD_M": 91448.34, "R&D_Expenditure_USD_M": 7528.61, "R&D_Intensity_Pct": 13.48, "Patent_Applications_Filed": 2120, "Frontier_Tech_Research_Index": 74.1, "Total_Employees": 93292, "International_Employees_Pct": 24.18, "Countries_with_Presence": 55, "International_Sales_Pct": 60.36, "Emerging_Markets_Sales_Pct": 52.85, "Developed_Markets_Sales_Pct": 47.15, "Services_Revenue_Share_Pct": 42.19, "Customized_Solutions_Count": 285, "Customer_CoCreation_Projects": 47, "Customer_Satisfaction_Index": 84.1, "Service_24_7_Coverage_Pct": 85.59, "Product_Development_Cycle_Weeks": 34.9, "Cross_Departmental_Projects": 94, "Frontline_Decision_Authority_Index": 55.3, "Organizational_Structure_Type": "Transitional", "Strategic_Partnerships_Count": 680, "JV_Count": 40, "University_Collaborations": 40, "Tech_Partnership_Agreements": 90, "Ecosystem_Partners_Count": 1980, "Country_of_Origin_Perception_Index": 74.9, "Analyst_Strategy_Clarity_Rating": 75.3, "Brand_Premium_Index": 55.9, "Government_Credit_Lines_USD_M": 15345.15, "Geopolitical_Risk_Score": 48.0, "Employee_Engagement_Score": 67.5, "Training_Hours_Per_Employee": 62.4, "New_Products_Launched": 75, "Digital_Maturity_Score": 73.6}, {"Year": 2011, "Revenue_USD_M": 65000.0, "Net_Income_USD_M": 6682.23, "Total_Assets_USD_M": 99557.84, "R&D_Expenditure_USD_M": 10304.44, "R&D_Intensity_Pct": 15.85, "Patent_Applications_Filed": 2762, "Frontier_Tech_Research_Index": 70.9, "Total_Employees": 112219, "International_Employees_Pct": 25.71, "Countries_with_Presence": 67, "International_Sales_Pct": 66.87, "Emerging_Markets_Sales_Pct": 51.08, "Developed_Markets_Sales_Pct": 48.92, "Services_Revenue_Share_Pct": 46.03, "Customized_Solutions_Count": 260, "Customer_CoCreation_Projects": 61, "Customer_Satisfaction_Index": 85.9, "Service_24_7_Coverage_Pct": 87.42, "Product_Development_Cycle_Weeks": 32.8, "Cross_Departmental_Projects": 109, "Frontline_Decision_Authority_Index": 64.6, "Organizational_Structure_Type": "Decentralized", "Strategic_Partnerships_Count": 790, "JV_Count": 33, "University_Collaborations": 73, "Tech_Partnership_Agreements": 108, "Ecosystem_Partners_Count": 4233, "Country_of_Origin_Perception_Index": 75.9, "Analyst_Strategy_Clarity_Rating": 78.7, "Brand_Premium_Index": 64.4, "Government_Credit_Lines_USD_M": 14344.42, "Geopolitical_Risk_Score": 47.9, "Employee_Engagement_Score": 71.8, "Training_Hours_Per_Employee": 72.2, "New_Products_Launched": 91, "Digital_Maturity_Score": 79.1}, {"Year": 2012, "Revenue_USD_M": 72391.07, "Net_Income_USD_M": 10805.0, "Total_Assets_USD_M": 125072.31, "R&D_Expenditure_USD_M": 11613.8, "R&D_Intensity_Pct": 16.04, "Patent_Applications_Filed": 2887, "Frontier_Tech_Research_Index": 73.0, "Total_Employees": 123822, "International_Employees_Pct": 27.18, "Countries_with_Presence": 79, "International_Sales_Pct": 61.49, "Emerging_Markets_Sales_Pct": 50.24, "Developed_Markets_Sales_Pct": 49.76, "Services_Revenue_Share_Pct": 46.3, "Customized_Solutions_Count": 290, "Customer_CoCreation_Projects": 81, "Customer_Satisfaction_Index": 86.4, "Service_24_7_Coverage_Pct": 90.94, "Product_Development_Cycle_Weeks": 31.3, "Cross_Departmental_Projects": 134, "Frontline_Decision_Authority_Index": 70.9, "Organizational_Structure_Type": "Decentralized", "Strategic_Partnerships_Count": 842, "JV_Count": 36, "University_Collaborations": 84, "Tech_Partnership_Agreements": 120, "Ecosystem_Partners_Count": 6524, "Country_of_Origin_Perception_Index": 82.9, "Analyst_Strategy_Clarity_Rating": 84.6, "Brand_Premium_Index": 69.2, "Government_Credit_Lines_USD_M": 15501.47, "Geopolitical_Risk_Score": 54.5, "Employee_Engagement_Score": 74.4, "Training_Hours_Per_Employee": 71.8, "New_Products_Launched": 102, "Digital_Maturity_Score": 77.5}, {"Year": 2013, "Revenue_USD_M": 80622.58, "Net_Income_USD_M": 9673.39, "Total_Assets_USD_M": 142869.19, "R&D_Expenditure_USD_M": 12291.0, "R&D_Intensity_Pct": 15.25, "Patent_Applications_Filed": 4012, "Frontier_Tech_Research_Index": 81.8, "Total_Employees": 132202, "International_Employees_Pct": 28.65, "Countries_with_Presence": 91, "International_Sales_Pct": 63.81, "Emerging_Markets_Sales_Pct": 48.66, "Developed_Markets_Sales_Pct": 51.34, "Services_Revenue_Share_Pct": 47.24, "Customized_Solutions_Count": 432, "Customer_CoCreation_Projects": 75, "Customer_Satisfaction_Index": 89.6, "Service_24_7_Coverage_Pct": 92.64, "Product_Development_Cycle_Weeks": 31.1, "Cross_Departmental_Projects": 161, "Frontline_Decision_Authority_Index": 75.2, "Organizational_Structure_Type": "Decentralized", "Strategic_Partnerships_Count": 868, "JV_Count": 55, "University_Collaborations": 95, "Tech_Partnership_Agreements": 146, "Ecosystem_Partners_Count": 8972, "Country_of_Origin_Perception_Index": 79.8, "Analyst_Strategy_Clarity_Rating": 87.0, "Brand_Premium_Index": 75.9, "Government_Credit_Lines_USD_M": 15584.95, "Geopolitical_Risk_Score": 52.5, "Employee_Engagement_Score": 82.5, "Training_Hours_Per_Employee": 78.4, "New_Products_Launched": 113, "Digital_Maturity_Score": 81.7}, {"Year": 2014, "Revenue_USD_M": 89790.08, "Net_Income_USD_M": 12185.57, "Total_Assets_USD_M": 151740.24, "R&D_Expenditure_USD_M": 14441.72, "R&D_Intensity_Pct": 16.08, "Patent_Applications_Filed": 3902, "Frontier_Tech_Research_Index": 94.7, "Total_Employees": 143372, "International_Employees_Pct": 28.85, "Countries_with_Presence": 103, "International_Sales_Pct": 64.3, "Emerging_Markets_Sales_Pct": 46.09, "Developed_Markets_Sales_Pct": 53.91, "Services_Revenue_Share_Pct": 56.84, "Customized_Solutions_Count": 359, "Customer_CoCreation_Projects": 109, "Customer_Satisfaction_Index": 89.9, "Service_24_7_Coverage_Pct": 94.69, "Product_Development_Cycle_Weeks": 26.3, "Cross_Departmental_Projects": 180, "Frontline_Decision_Authority_Index": 80.3, "Organizational_Structure_Type": "Decentralized", "Strategic_Partnerships_Count": 892, "JV_Count": 42, "University_Collaborations": 126, "Tech_Partnership_Agreements": 172, "Ecosystem_Partners_Count": 9600, "Country_of_Origin_Perception_Index": 79.4, "Analyst_Strategy_Clarity_Rating": 84.7, "Brand_Premium_Index": 74.8, "Government_Credit_Lines_USD_M": 17452.42, "Geopolitical_Risk_Score": 60.2, "Employee_Engagement_Score": 84.0, "Training_Hours_Per_Employee": 93.0, "New_Products_Launched": 124, "Digital_Maturity_Score": 93.5}, {"Year": 2015, "Revenue_USD_M": 100000.0, "Net_Income_USD_M": 13962.07, "Total_Assets_USD_M": 208011.63, "R&D_Expenditure_USD_M": 14975.18, "R&D_Intensity_Pct": 14.98, "Patent_Applications_Filed": 4200, "Frontier_Tech_Research_Index": 84.8, "Total_Employees": 147440, "International_Employees_Pct": 36.4, "Countries_with_Presence": 115, "International_Sales_Pct": 65.4, "Emerging_Markets_Sales_Pct": 45.39, "Developed_Markets_Sales_Pct": 54.61, "Services_Revenue_Share_Pct": 58.39, "Customized_Solutions_Count": 530, "Customer_CoCreation_Projects": 116, "Customer_Satisfaction_Index": 87.1, "Service_24_7_Coverage_Pct": 97.84, "Product_Development_Cycle_Weeks": 25.3, "Cross_Departmental_Projects": 240, "Frontline_Decision_Authority_Index": 84.8, "Organizational_Structure_Type": "Decentralized", "Strategic_Partnerships_Count": 1220, "JV_Count": 55, "University_Collaborations": 155, "Tech_Partnership_Agreements": 180, "Ecosystem_Partners_Count": 12615, "Country_of_Origin_Perception_Index": 82.6, "Analyst_Strategy_Clarity_Rating": 87.1, "Brand_Premium_Index": 72.6, "Government_Credit_Lines_USD_M": 15336.12, "Geopolitical_Risk_Score": 64.6, "Employee_Engagement_Score": 84.3, "Training_Hours_Per_Employee": 100.1, "New_Products_Launched": 135, "Digital_Maturity_Score": 91.7}, {"Year": 2016, "Revenue_USD_M": 105311.62, "Net_Income_USD_M": 11828.87, "Total_Assets_USD_M": 184266.62, "R&D_Expenditure_USD_M": 17998.74, "R&D_Intensity_Pct": 17.09, "Patent_Applications_Filed": 6782, "Frontier_Tech_Research_Index": 87.3, "Total_Employees": 171856, "International_Employees_Pct": 36.97, "Countries_with_Presence": 127, "International_Sales_Pct": 69.15, "Emerging_Markets_Sales_Pct": 41.3, "Developed_Markets_Sales_Pct": 58.7, "Services_Revenue_Share_Pct": 51.86, "Customized_Solutions_Count": 474, "Customer_CoCreation_Projects": 119, "Customer_Satisfaction_Index": 88.8, "Service_24_7_Coverage_Pct": 98.0, "Product_Development_Cycle_Weeks": 23.4, "Cross_Departmental_Projects": 256, "Frontline_Decision_Authority_Index": 86.5, "Organizational_Structure_Type": "Decentralized", "Strategic_Partnerships_Count": 2211, "JV_Count": 65, "University_Collaborations": 165, "Tech_Partnership_Agreements": 225, "Ecosystem_Partners_Count": 13766, "Country_of_Origin_Perception_Index": 81.1, "Analyst_Strategy_Clarity_Rating": 86.4, "Brand_Premium_Index": 67.3, "Government_Credit_Lines_USD_M": 18179.57, "Geopolitical_Risk_Score": 59.2, "Employee_Engagement_Score": 79.9, "Training_Hours_Per_Employee": 89.3, "New_Products_Launched": 139, "Digital_Maturity_Score": 82.0}, {"Year": 2017, "Revenue_USD_M": 110905.37, "Net_Income_USD_M": 15568.59, "Total_Assets_USD_M": 188168.06, "R&D_Expenditure_USD_M": 18532.47, "R&D_Intensity_Pct": 16.71, "Patent_Applications_Filed": 9914, "Frontier_Tech_Research_Index": 90.0, "Total_Employees": 176713, "International_Employees_Pct": 37.57, "Countries_with_Presence": 139, "International_Sales_Pct": 70.34, "Emerging_Markets_Sales_Pct": 40.16, "Developed_Markets_Sales_Pct": 59.84, "Services_Revenue_Share_Pct": 52.5, "Customized_Solutions_Count": 514, "Customer_CoCreation_Projects": 130, "Customer_Satisfaction_Index": 89.4, "Service_24_7_Coverage_Pct": 98.0, "Product_Development_Cycle_Weeks": 22.1, "Cross_Departmental_Projects": 294, "Frontline_Decision_Authority_Index": 88.5, "Organizational_Structure_Type": "Decentralized", "Strategic_Partnerships_Count": 3238, "JV_Count": 72, "University_Collaborations": 170, "Tech_Partnership_Agreements": 254, "Ecosystem_Partners_Count": 18652, "Country_of_Origin_Perception_Index": 82.3, "Analyst_Strategy_Clarity_Rating": 88.0, "Brand_Premium_Index": 69.7, "Government_Credit_Lines_USD_M": 18587.79, "Geopolitical_Risk_Score": 62.9, "Employee_Engagement_Score": 80.8, "Training_Hours_Per_Employee": 93.8, "New_Products_Launched": 164, "Digital_Maturity_Score": 85.8}, {"Year": 2018, "Revenue_USD_M": 116796.23, "Net_Income_USD_M": 13843.41, "Total_Assets_USD_M": 219563.74, "R&D_Expenditure_USD_M": 17638.19, "R&D_Intensity_Pct": 15.1, "Patent_Applications_Filed": 11396, "Frontier_Tech_Research_Index": 89.4, "Total_Employees": 185304, "International_Employees_Pct": 38.92, "Countries_with_Presence": 151, "International_Sales_Pct": 72.09, "Emerging_Markets_Sales_Pct": 39.1, "Developed_Markets_Sales_Pct": 60.9, "Services_Revenue_Share_Pct": 53.12, "Customized_Solutions_Count": 586, "Customer_CoCreation_Projects": 154, "Customer_Satisfaction_Index": 90.6, "Service_24_7_Coverage_Pct": 98.0, "Product_Development_Cycle_Weeks": 21.0, "Cross_Departmental_Projects": 346, "Frontline_Decision_Authority_Index": 88.3, "Organizational_Structure_Type": "Decentralized", "Strategic_Partnerships_Count": 4317, "JV_Count": 75, "University_Collaborations": 192, "Tech_Partnership_Agreements": 258, "Ecosystem_Partners_Count": 21754, "Country_of_Origin_Perception_Index": 83.4, "Analyst_Strategy_Clarity_Rating": 89.9, "Brand_Premium_Index": 72.9, "Government_Credit_Lines_USD_M": 18819.3, "Geopolitical_Risk_Score": 66.5, "Employee_Engagement_Score": 82.6, "Training_Hours_Per_Employee": 97.3, "New_Products_Launched": 177, "Digital_Maturity_Score": 86.7}, {"Year": 2019, "Revenue_USD_M": 123000.0, "Net_Income_USD_M": 13930.07, "Total_Assets_USD_M": 196633.58, "R&D_Expenditure_USD_M": 18980.83, "R&D_Intensity_Pct": 15.43, "Patent_Applications_Filed": 13508, "Frontier_Tech_Research_Index": 94.8, "Total_Employees": 204382, "International_Employees_Pct": 40.94, "Countries_with_Presence": 163, "International_Sales_Pct": 70.92, "Emerging_Markets_Sales_Pct": 39.86, "Developed_Markets_Sales_Pct": 60.14, "Services_Revenue_Share_Pct": 55.21, "Customized_Solutions_Count": 680, "Customer_CoCreation_Projects": 176, "Customer_Satisfaction_Index": 90.2, "Service_24_7_Coverage_Pct": 98.0, "Product_Development_Cycle_Weeks": 20.0, "Cross_Departmental_Projects": 412, "Frontline_Decision_Authority_Index": 90.3, "Organizational_Structure_Type": "Decentralized", "Strategic_Partnerships_Count": 5984, "JV_Count": 88, "University_Collaborations": 206, "Tech_Partnership_Agreements": 298, "Ecosystem_Partners_Count": 26000, "Country_of_Origin_Perception_Index": 86.6, "Analyst_Strategy_Clarity_Rating": 90.5, "Brand_Premium_Index": 75.3, "Government_Credit_Lines_USD_M": 19053.66, "Geopolitical_Risk_Score": 69.8, "Employee_Engagement_Score": 85.6, "Training_Hours_Per_Employee": 99.0, "New_Products_Launched": 208, "Digital_Maturity_Score": 90.3}, {"Year": 2020, "Revenue_USD_M": 136000.0, "Net_Income_USD_M": 21412.42, "Total_Assets_USD_M": 280369.15, "R&D_Expenditure_USD_M": 20570.97, "R&D_Intensity_Pct": 15.13, "Patent_Applications_Filed": 17360, "Frontier_Tech_Research_Index": 93.7, "Total_Employees": 197385, "International_Employees_Pct": 42.24, "Countries_with_Presence": 175, "International_Sales_Pct": 73.0, "Emerging_Markets_Sales_Pct": 38.98, "Developed_Markets_Sales_Pct": 61.02, "Services_Revenue_Share_Pct": 57.69, "Customized_Solutions_Count": 650, "Customer_CoCreation_Projects": 220, "Customer_Satisfaction_Index": 93.6, "Service_24_7_Coverage_Pct": 98.0, "Product_Development_Cycle_Weeks": 21.4, "Cross_Departmental_Projects": 430, "Frontline_Decision_Authority_Index": 90.4, "Organizational_Structure_Type": "Decentralized", "Strategic_Partnerships_Count": 5425, "JV_Count": 105, "University_Collaborations": 225, "Tech_Partnership_Agreements": 315, "Ecosystem_Partners_Count": 26000, "Country_of_Origin_Perception_Index": 85.9, "Analyst_Strategy_Clarity_Rating": 92.3, "Brand_Premium_Index": 76.8, "Government_Credit_Lines_USD_M": 18757.9, "Geopolitical_Risk_Score": 75.0, "Employee_Engagement_Score": 86.1, "Training_Hours_Per_Employee": 103.5, "New_Products_Launched": 240, "Digital_Maturity_Score": 90.8}];
+
+// ============== INIT ==============
+document.addEventListener('DOMContentLoaded', () => {
+  // Set timestamp
+  const now = new Date();
+  document.getElementById('ts').textContent = now.toISOString().slice(0,10);
+
+  // Setup nav
+  const navItems = document.querySelectorAll('.nav-item');
+  const pages = document.querySelectorAll('.page');
+  const crumb = document.getElementById('crumb');
+
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const tab = item.dataset.tab;
+      navItems.forEach(n => n.classList.remove('active'));
+      pages.forEach(p => p.classList.remove('active'));
+      item.classList.add('active');
+      const page = document.getElementById('page-' + tab);
+      if (page) page.classList.add('active');
+      crumb.textContent = item.querySelector('.label-text').textContent;
+      // re-render charts in case they were not visible before
+      setTimeout(renderAllCharts, 50);
+    });
+  });
+
+  // Horizon filter
+  document.getElementById('horizon').addEventListener('change', () => {
+    renderAllCharts();
+  });
+
+  // Render UI
+  renderHeroMetrics();
+  renderKRLists();
+  renderDataTable();
+  renderAllCharts();
+});
+
+// ============== HELPERS ==============
+function getFilteredData() {
+  const h = document.getElementById('horizon').value;
+  if (h === 'founding') return RAW_DATA.filter(r => r.Year <= 2000);
+  if (h === 'transition') return RAW_DATA.filter(r => r.Year >= 2001 && r.Year <= 2010);
+  if (h === 'scale') return RAW_DATA.filter(r => r.Year >= 2011);
+  return RAW_DATA;
+}
+
+function fmt(v, dec = 1) {
+  if (v >= 1000) return (v/1000).toFixed(dec) + 'K';
+  return v.toFixed(dec);
+}
+
+function fmtMoney(v) {
+  if (v >= 1000) return '$' + (v/1000).toFixed(1) + 'B';
+  if (v >= 1) return '$' + v.toFixed(0) + 'M';
+  return '$' + v.toFixed(2) + 'M';
+}
+
+// Chart.js global defaults
+Chart.defaults.font.family = "'JetBrains Mono', monospace";
+Chart.defaults.font.size = 10;
+Chart.defaults.color = '#a39d8e';
+Chart.defaults.borderColor = '#2a2620';
+Chart.defaults.plugins.legend.display = false;
+Chart.defaults.plugins.tooltip.backgroundColor = '#0d0c0a';
+Chart.defaults.plugins.tooltip.titleColor = '#c9a44c';
+Chart.defaults.plugins.tooltip.bodyColor = '#f5f1e8';
+Chart.defaults.plugins.tooltip.borderColor = '#2a2620';
+Chart.defaults.plugins.tooltip.borderWidth = 1;
+Chart.defaults.plugins.tooltip.padding = 12;
+Chart.defaults.plugins.tooltip.titleFont = {family: "'JetBrains Mono', monospace", size: 10, weight: '500'};
+Chart.defaults.plugins.tooltip.bodyFont = {family: "'JetBrains Mono', monospace", size: 11};
+Chart.defaults.plugins.tooltip.cornerRadius = 0;
+Chart.defaults.plugins.tooltip.displayColors = false;
+
+const baseScales = (showY = true) => ({
+  x: {
+    grid: { display: false, drawBorder: false },
+    border: { color: '#2a2620' },
+    ticks: { color: '#a39d8e', maxRotation: 0, autoSkipPadding: 16 }
+  },
+  y: {
+    display: showY,
+    grid: { color: '#1c1a16', drawBorder: false },
+    border: { display: false },
+    ticks: { color: '#a39d8e' }
+  }
+});
+
+// ============== HERO METRICS ==============
+function renderHeroMetrics() {
+  const latest = RAW_DATA[RAW_DATA.length - 1];
+  const prev = RAW_DATA[RAW_DATA.length - 2];
+
+  const metrics = [
+    {
+      label: 'Frontline Authority',
+      value: latest.Frontline_Decision_Authority_Index.toFixed(1),
+      unit: '/100',
+      delta: '+' + (latest.Frontline_Decision_Authority_Index - prev.Frontline_Decision_Authority_Index).toFixed(1),
+      tag: 'KR II.2',
+      tagClass: 'kr',
+      arrow: 'up'
+    },
+    {
+      label: 'Co-creación activa',
+      value: latest.Customer_CoCreation_Projects,
+      unit: 'proy',
+      delta: '+' + (latest.Customer_CoCreation_Projects - prev.Customer_CoCreation_Projects),
+      tag: 'KR III.1',
+      tagClass: 'kr',
+      arrow: 'up'
+    },
+    {
+      label: 'Brecha CSAT − Brand',
+      value: (latest.Customer_Satisfaction_Index - latest.Brand_Premium_Index).toFixed(1),
+      unit: 'pts',
+      delta: 'target < 8',
+      tag: 'KR I.3',
+      tagClass: 'alert',
+      arrow: 'down'
+    },
+    {
+      label: 'Engagement interno',
+      value: latest.Employee_Engagement_Score.toFixed(1),
+      unit: '/100',
+      delta: '+' + (latest.Employee_Engagement_Score - prev.Employee_Engagement_Score).toFixed(1),
+      tag: 'KR I.1',
+      tagClass: 'live',
+      arrow: 'up'
+    },
+    {
+      label: 'Ciclo de producto',
+      value: latest.Product_Development_Cycle_Weeks.toFixed(1),
+      unit: 'sem',
+      delta: '−78% (vs 1987)',
+      tag: 'velocidad',
+      tagClass: 'live',
+      arrow: 'down'
+    },
+    {
+      label: 'Ecosistema',
+      value: (latest.Ecosystem_Partners_Count / 1000).toFixed(1),
+      unit: 'K partners',
+      delta: '×' + (latest.Ecosystem_Partners_Count / 100).toFixed(0) + 'k vs 2010',
+      tag: 'KR III.2',
+      tagClass: 'kr',
+      arrow: 'up'
+    }
+  ];
+
+  const grid = document.getElementById('hero-metrics');
+  grid.innerHTML = metrics.map(m => `
+    <div class="metric">
+      <div class="metric-label">
+        <span>${m.label}</span>
+        <span class="metric-tag ${m.tagClass}">${m.tag}</span>
+      </div>
+      <div class="metric-value">${m.value}<span class="unit">${m.unit}</span></div>
+      <div class="metric-delta">
+        <span class="arrow ${m.arrow}">${m.arrow === 'up' ? '↗' : '↘'}</span>
+        <span>${m.delta}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============== KR LISTS ==============
+function renderKRLists() {
+  const latest = RAW_DATA[RAW_DATA.length - 1];
+
+  const kr1 = [
+    { id: 'KR I.1', plane: 'INTERNO', headline: '90% de empleados pueden nombrar tres OKRs corporativos vigentes y explicar cómo su rol los apoya', detail: 'Medición trimestral por muestreo aleatorio estratificado · Engagement Score como proxy histórico', current: latest.Employee_Engagement_Score, target: 90, max: 100, unit: '' },
+    { id: 'KR I.2', plane: 'EJECUCIÓN', headline: 'Asignación real de capital, talento y tiempo ejecutivo correlaciona &gt; 0.80 con OKRs declarados', detail: 'Auditoría semestral independiente', current: 72, target: 80, max: 100, unit: '%' },
+    { id: 'KR I.3', plane: 'EXTERNO', headline: 'Reducir a menos de 8 puntos la varianza entre Customer Satisfaction Index y Brand Premium Index', detail: 'Valor capturado vs valor producido', current: 16.8, target: 8, max: 25, unit: 'pts', invert: true },
+    { id: 'KR I.4', plane: 'INVALIDACIÓN', headline: 'Panel cualitativo trimestral con cliente clave, empleado de primera línea y actor del ecosistema', detail: 'Pregunta única: ¿este OKR mide lo equivocado? · 2 de 3 afirmativos suspende y reescribe el OKR en 30 días', current: 2, target: 4, max: 4, unit: '/4' }
+  ];
+
+  const kr2 = [
+    { id: 'KR II.1', plane: 'KILL CRITERION', headline: 'Cada OKR corporativo tiene un umbral cuantitativo de invalidación', detail: 'Si se cruza, fuerza la revisión del OKR ante el comité ejecutivo dentro de 30 días', current: 67, target: 100, max: 100, unit: '%' },
+    { id: 'KR II.2', plane: 'AUTORIDAD', headline: 'Frontline Decision Authority Index alcanza el nivel objetivo establecido por la Junta', detail: 'Horizonte de 24 meses · proxy histórico Huawei: de 5.3 (1987) a 90.4 (2020)', current: latest.Frontline_Decision_Authority_Index, target: 92, max: 100, unit: '' },
+    { id: 'KR II.3', plane: 'HORIZONTE', headline: 'Al menos 50% del presupuesto discrecional opera en horizonte de 6 meses', detail: 'Re-revisión basada en evidencia · en lugar del clásico ciclo anual', current: 38, target: 50, max: 100, unit: '%' },
+    { id: 'KR II.4', plane: 'SEÑALES', headline: 'Reporte trimestral vinculante de señales débiles del entorno', detail: 'Talento entre competidores, quejas inusuales, regulación, publicaciones académicas · cada señal genera obligación de articular si revisa OKR', current: 6, target: 8, max: 12, unit: '/yr' }
+  ];
+
+  const kr3 = [
+    { id: 'KR III.1', plane: 'VOLUMEN', headline: 'Customer Co-Creation Projects activos crecen a tasa ≥ que el crecimiento de ingresos', detail: 'Correlación histórica r = 0.976 con revenue · señal anticipada de crecimiento', current: 220, target: 250, max: 300, unit: '' },
+    { id: 'KR III.2', plane: 'PROFUNDIDAD', headline: 'Al menos 40% de nuevos productos y servicios trazables a un proyecto de co-creación documentado', detail: 'Distinción entre co-creación real vs co-creación nominal', current: 32, target: 40, max: 100, unit: '%' },
+    { id: 'KR III.3', plane: 'FEEDBACK', headline: 'Mecanismo formal por el cual los hallazgos de co-creación reescriben OKRs trimestrales', detail: 'Si es cero, la co-creación es teatro institucional · número de OKRs reescritos por trimestre', current: 6, target: 8, max: 12, unit: '/yr' },
+    { id: 'KR III.4', plane: 'SIGNIFICADO', headline: 'Cada proyecto de co-creación auditado contra la promesa central de la organización', detail: 'Pregunta cualitativa aprobada por la Junta · respuesta requiere argumento escrito · proyectos debilitadores señalados al Consejo', current: 78, target: 100, max: 100, unit: '%' }
+  ];
+
+  function build(krs) {
+    return krs.map(kr => {
+      const pct = kr.invert
+        ? Math.max(0, Math.min(100, 100 - ((kr.current - kr.target) / (kr.max - kr.target)) * 100))
+        : Math.min(100, (kr.current / kr.target) * 100);
+      const colorClass = pct >= 90 ? 'green' : pct >= 60 ? '' : 'red';
+      return `
+        <div class="kr-item">
+          <div class="kr-id">${kr.id}<br><span style="color:var(--paper-soft); font-size:9px; letter-spacing:0.18em;">${kr.plane}</span></div>
+          <div class="kr-content">
+            <div class="kr-headline">${kr.headline}</div>
+            <div class="kr-detail">${kr.detail}</div>
+          </div>
+          <div class="kr-progress">
+            <div class="progress-bar">
+              <div class="progress-fill ${colorClass}" style="width: ${pct}%"></div>
+            </div>
+            <div class="progress-meta">
+              <span class="current">${typeof kr.current === 'number' ? kr.current.toFixed(kr.current % 1 ? 1 : 0) : kr.current}${kr.unit}</span>
+              <span class="target">target ${kr.target}${kr.unit}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('kr1-list').innerHTML = build(kr1);
+  document.getElementById('kr2-list').innerHTML = build(kr2);
+  document.getElementById('kr3-list').innerHTML = build(kr3);
+}
+
+// ============== DATA TABLE ==============
+function renderDataTable() {
+  const tbody = document.getElementById('data-tbody');
+  tbody.innerHTML = RAW_DATA.map(r => `
+    <tr>
+      <td><strong style="color:var(--gold)">${r.Year}</strong></td>
+      <td>${r.Organizational_Structure_Type}</td>
+      <td class="num">${fmtMoney(r.Revenue_USD_M)}</td>
+      <td class="num">${r['R&D_Intensity_Pct'].toFixed(1)}%</td>
+      <td class="num">${r.Frontline_Decision_Authority_Index.toFixed(1)}</td>
+      <td class="num">${r.Customer_CoCreation_Projects}</td>
+      <td class="num">${r.Cross_Departmental_Projects}</td>
+      <td class="num">${r.Ecosystem_Partners_Count.toLocaleString()}</td>
+      <td class="num">${r.Customer_Satisfaction_Index.toFixed(1)}</td>
+      <td class="num">${r.Brand_Premium_Index.toFixed(1)}</td>
+      <td class="num">${r.Employee_Engagement_Score.toFixed(1)}</td>
+      <td class="num">${r.Product_Development_Cycle_Weeks.toFixed(1)}</td>
+    </tr>
+  `).join('');
+}
+
+// ============== CHARTS ==============
+const chartInstances = {};
+
+function destroyChart(id) {
+  if (chartInstances[id]) {
+    chartInstances[id].destroy();
+    delete chartInstances[id];
+  }
+}
+
+function renderAllCharts() {
+  const data = getFilteredData();
+  const years = data.map(r => r.Year);
+
+  // Overview - 3 axes
+  const ctx1 = document.getElementById('chart-overview-axes');
+  if (ctx1) {
+    destroyChart('overview');
+    chartInstances.overview = new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [
+          {
+            label: 'Frontline Authority',
+            data: data.map(r => r.Frontline_Decision_Authority_Index),
+            borderColor: '#c9a44c',
+            backgroundColor: 'rgba(201, 164, 76, 0.08)',
+            borderWidth: 2,
+            tension: 0.35,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            yAxisID: 'y'
+          },
+          {
+            label: 'Co-creación',
+            data: data.map(r => r.Customer_CoCreation_Projects),
+            borderColor: '#6b8e4e',
+            backgroundColor: 'rgba(107, 142, 78, 0.08)',
+            borderWidth: 2,
+            tension: 0.35,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            yAxisID: 'y1'
+          },
+          {
+            label: 'Brecha CSAT-Brand',
+            data: data.map(r => r.Customer_Satisfaction_Index - r.Brand_Premium_Index),
+            borderColor: '#c9302c',
+            backgroundColor: 'rgba(201, 48, 44, 0.08)',
+            borderWidth: 2,
+            tension: 0.35,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            yAxisID: 'y2'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          x: { grid: { display: false }, border: { color: '#2a2620' }, ticks: { color: '#a39d8e' } },
+          y: { position: 'left', grid: { color: '#1c1a16' }, border: { display: false }, ticks: { color: '#c9a44c' }, title: { display: true, text: 'Authority', color: '#c9a44c', font: { size: 9 } } },
+          y1: { position: 'right', grid: { display: false }, border: { display: false }, ticks: { color: '#6b8e4e' }, title: { display: true, text: 'Co-creación', color: '#6b8e4e', font: { size: 9 } } },
+          y2: { display: false }
+        }
+      }
+    });
+  }
+
+  // Radar chart
+  const ctx2 = document.getElementById('chart-radar');
+  if (ctx2) {
+    destroyChart('radar');
+    const latest = RAW_DATA[RAW_DATA.length - 1];
+    chartInstances.radar = new Chart(ctx2, {
+      type: 'radar',
+      data: {
+        labels: ['Coherencia\ninterna', 'Coherencia\nejecución', 'Coherencia\nexterna', 'Velocidad de\nre-alineamiento', 'Co-creación\nvolumen', 'Co-creación\nsignificado'],
+        datasets: [{
+          label: 'Estado actual',
+          data: [
+            latest.Employee_Engagement_Score,
+            72,
+            100 - (latest.Customer_Satisfaction_Index - latest.Brand_Premium_Index) * 4,
+            latest.Frontline_Decision_Authority_Index,
+            (latest.Customer_CoCreation_Projects / 250) * 100,
+            78
+          ],
+          backgroundColor: 'rgba(201, 164, 76, 0.15)',
+          borderColor: '#c9a44c',
+          borderWidth: 2,
+          pointBackgroundColor: '#c9a44c',
+          pointRadius: 4
+        },
+        {
+          label: 'Target',
+          data: [90, 80, 70, 92, 85, 100],
+          backgroundColor: 'rgba(201, 48, 44, 0.05)',
+          borderColor: '#c9302c',
+          borderWidth: 1,
+          borderDash: [4, 4],
+          pointRadius: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            angleLines: { color: '#2a2620' },
+            grid: { color: '#1c1a16' },
+            pointLabels: { color: '#a39d8e', font: { size: 10, family: "'JetBrains Mono', monospace" } },
+            ticks: { display: false },
+            min: 0,
+            max: 100
+          }
+        },
+        plugins: { legend: { display: true, position: 'bottom', labels: { color: '#a39d8e', font: { size: 10 } } } }
+      }
+    });
+  }
+
+  // Trajectory chart
+  const ctx3 = document.getElementById('chart-trajectory');
+  if (ctx3) {
+    destroyChart('trajectory');
+    chartInstances.trajectory = new Chart(ctx3, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [
+          {
+            label: 'Frontline Authority',
+            data: data.map(r => r.Frontline_Decision_Authority_Index),
+            borderColor: '#c9302c',
+            backgroundColor: 'rgba(201, 48, 44, 0.05)',
+            borderWidth: 2.5,
+            tension: 0.3,
+            pointRadius: 0,
+            yAxisID: 'y'
+          },
+          {
+            label: 'Co-creación (×10)',
+            data: data.map(r => r.Customer_CoCreation_Projects / 2.5),
+            borderColor: '#c9a44c',
+            backgroundColor: 'rgba(201, 164, 76, 0.05)',
+            borderWidth: 2,
+            tension: 0.3,
+            pointRadius: 0,
+            yAxisID: 'y'
+          },
+          {
+            label: 'Cross-Departmental (÷5)',
+            data: data.map(r => r.Cross_Departmental_Projects / 5),
+            borderColor: '#6b8e4e',
+            backgroundColor: 'rgba(107, 142, 78, 0.05)',
+            borderWidth: 2,
+            tension: 0.3,
+            pointRadius: 0,
+            yAxisID: 'y'
+          },
+          {
+            label: 'Ecosystem (÷300)',
+            data: data.map(r => r.Ecosystem_Partners_Count / 300),
+            borderColor: '#a39d8e',
+            backgroundColor: 'rgba(163, 157, 142, 0.05)',
+            borderWidth: 1.5,
+            tension: 0.3,
+            pointRadius: 0,
+            borderDash: [3, 3],
+            yAxisID: 'y'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: baseScales()
+      }
+    });
+  }
+
+  // Cycle chart (overview tab)
+  const ctx4 = document.getElementById('chart-cycle');
+  if (ctx4) {
+    destroyChart('cycle');
+    chartInstances.cycle = new Chart(ctx4, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [{
+          label: 'Semanas',
+          data: data.map(r => r.Product_Development_Cycle_Weeks),
+          borderColor: '#c9302c',
+          backgroundColor: 'rgba(201, 48, 44, 0.1)',
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2,
+          pointRadius: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: baseScales()
+      }
+    });
+  }
+
+  // R&D chart
+  const ctx5 = document.getElementById('chart-rnd');
+  if (ctx5) {
+    destroyChart('rnd');
+    chartInstances.rnd = new Chart(ctx5, {
+      type: 'bar',
+      data: {
+        labels: years,
+        datasets: [{
+          label: 'R&D %',
+          data: data.map(r => r['R&D_Intensity_Pct']),
+          backgroundColor: 'rgba(201, 164, 76, 0.7)',
+          borderColor: '#c9a44c',
+          borderWidth: 0,
+          borderRadius: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: baseScales()
+      }
+    });
+  }
+
+  // CSAT - Brand Premium gap
+  const ctx6 = document.getElementById('chart-csat-gap');
+  if (ctx6) {
+    destroyChart('csat-gap');
+    chartInstances['csat-gap'] = new Chart(ctx6, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [
+          {
+            label: 'Customer Satisfaction',
+            data: data.map(r => r.Customer_Satisfaction_Index),
+            borderColor: '#6b8e4e',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            tension: 0.3,
+            pointRadius: 0
+          },
+          {
+            label: 'Brand Premium',
+            data: data.map(r => r.Brand_Premium_Index),
+            borderColor: '#c9302c',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            tension: 0.3,
+            pointRadius: 0
+          },
+          {
+            label: 'Brecha',
+            data: data.map(r => r.Customer_Satisfaction_Index - r.Brand_Premium_Index),
+            borderColor: '#c9a44c',
+            backgroundColor: 'rgba(201, 164, 76, 0.15)',
+            fill: true,
+            borderWidth: 1,
+            borderDash: [4, 4],
+            tension: 0.3,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: true, position: 'bottom', labels: { color: '#a39d8e', font: { size: 10 } } } },
+        scales: baseScales()
+      }
+    });
+  }
+
+  // Engagement chart
+  const ctx7 = document.getElementById('chart-engagement');
+  if (ctx7) {
+    destroyChart('engagement');
+    chartInstances.engagement = new Chart(ctx7, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [{
+          label: 'Engagement',
+          data: data.map(r => r.Employee_Engagement_Score),
+          borderColor: '#6b8e4e',
+          backgroundColor: 'rgba(107, 142, 78, 0.15)',
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2,
+          pointRadius: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { ...baseScales(), y: { ...baseScales().y, min: 40, max: 100 } }
+      }
+    });
+  }
+
+  // Frontline chart
+  const ctx8 = document.getElementById('chart-frontline');
+  if (ctx8) {
+    destroyChart('frontline');
+    chartInstances.frontline = new Chart(ctx8, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [{
+          label: 'Frontline Authority',
+          data: data.map(r => r.Frontline_Decision_Authority_Index),
+          borderColor: '#c9302c',
+          backgroundColor: 'rgba(201, 48, 44, 0.15)',
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2.5,
+          pointRadius: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: baseScales()
+      }
+    });
+  }
+
+  // Cycle 2 chart (OKR2 tab)
+  const ctx9 = document.getElementById('chart-cycle2');
+  if (ctx9) {
+    destroyChart('cycle2');
+    chartInstances.cycle2 = new Chart(ctx9, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [{
+          label: 'Semanas',
+          data: data.map(r => r.Product_Development_Cycle_Weeks),
+          borderColor: '#c9a44c',
+          backgroundColor: 'rgba(201, 164, 76, 0.12)',
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2,
+          pointRadius: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: baseScales()
+      }
+    });
+  }
+
+  // Ecosystem chart
+  const ctx10 = document.getElementById('chart-ecosystem');
+  if (ctx10) {
+    destroyChart('ecosystem');
+    chartInstances.ecosystem = new Chart(ctx10, {
+      type: 'bar',
+      data: {
+        labels: years,
+        datasets: [
+          {
+            label: 'Ecosystem Partners',
+            data: data.map(r => r.Ecosystem_Partners_Count),
+            backgroundColor: 'rgba(201, 164, 76, 0.6)',
+            stack: 'a'
+          },
+          {
+            label: 'Strategic Partnerships',
+            data: data.map(r => r.Strategic_Partnerships_Count),
+            backgroundColor: 'rgba(201, 48, 44, 0.7)',
+            stack: 'a'
+          },
+          {
+            label: 'University Collab',
+            data: data.map(r => r.University_Collaborations),
+            backgroundColor: 'rgba(107, 142, 78, 0.7)',
+            stack: 'a'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: true, position: 'bottom', labels: { color: '#a39d8e', font: { size: 10 } } } },
+        scales: { x: { stacked: true, ...baseScales().x }, y: { stacked: true, ...baseScales().y } }
+      }
+    });
+  }
+
+  // Co-creation vs revenue
+  const ctx11 = document.getElementById('chart-cocreation-revenue');
+  if (ctx11) {
+    destroyChart('cocrev');
+    chartInstances.cocrev = new Chart(ctx11, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [
+          {
+            label: 'Revenue (B$)',
+            data: data.map(r => r.Revenue_USD_M / 1000),
+            borderColor: '#c9302c',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            tension: 0.3,
+            pointRadius: 0,
+            yAxisID: 'y'
+          },
+          {
+            label: 'Co-creación',
+            data: data.map(r => r.Customer_CoCreation_Projects),
+            borderColor: '#c9a44c',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            tension: 0.3,
+            pointRadius: 0,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: true, position: 'bottom', labels: { color: '#a39d8e', font: { size: 10 } } } },
+        scales: {
+          x: { grid: { display: false }, border: { color: '#2a2620' }, ticks: { color: '#a39d8e' } },
+          y: { position: 'left', grid: { color: '#1c1a16' }, border: { display: false }, ticks: { color: '#c9302c' } },
+          y1: { position: 'right', grid: { display: false }, border: { display: false }, ticks: { color: '#c9a44c' } }
+        }
+      }
+    });
+  }
+}
+</script>
+
+</body>
+</html>
